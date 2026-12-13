@@ -12,6 +12,7 @@ from __future__ import annotations
 import logging
 import random
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Literal
 
@@ -21,11 +22,17 @@ from evaluai.agents.verifier import VerifierAgent
 from evaluai.config import Settings
 from evaluai.db import Database
 from evaluai.llm import GeminiClient, LLMClient, LLMError, LLMOutputError
-from evaluai.schemas import Topic, VerifiedQuestion
+from evaluai.schemas import Topic, Verification, VerifiedQuestion
 
 logger = logging.getLogger(__name__)
 
 DiscardReason = Literal["invalid_output", "ill_posed", "mismatch", "sympy_failed"]
+Step = Literal["generating", "verifying", "checking", "accepted", "discarded"]
+StepCallback = Callable[[Step, str], None]
+
+
+def _no_op(step: Step, detail: str) -> None:
+    pass
 
 
 @dataclass(frozen=True)
@@ -91,6 +98,7 @@ class Orchestrator:
         target: str = "",
         similar_to: str = "",
         subtopic: str | None = None,
+        on_step: StepCallback | None = None,
     ) -> GenerationResult:
         """Generate one cross-verified question, or return a result with question=None.
 
@@ -98,12 +106,14 @@ class Orchestrator:
             LLMError: quota, network or auth problems (logged as status "error").
         """
         subtopic = subtopic or self.rng.choice(SUBTOPICS[topic])
+        notify = on_step or _no_op
         result = GenerationResult(question=None)
 
-        for _ in range(1 + self.max_retries):
+        for attempt_no in range(1, 2 + self.max_retries):
             calls_before, start = self.llm.stats.calls, time.perf_counter()
             reason, detail, verified = "", "", None
             try:
+                notify("generating", f"attempt {attempt_no}")
                 question = self.generator.generate(
                     topic,
                     difficulty,
@@ -112,6 +122,7 @@ class Orchestrator:
                     target=target,
                     similar_to=similar_to,
                 )
+                notify("verifying", self.verifier.model)
                 answer = self.verifier.solve(question.stem, question.options)
             except LLMOutputError as exc:
                 reason, detail = "invalid_output", str(exc)
@@ -132,15 +143,23 @@ class Orchestrator:
                     reason = "mismatch"
                     detail = f"generator={question.correct_option} verifier={answer.chosen_option}"
                 else:
+                    notify("checking", answer.answer_expression)
                     check = math_check.check(question, answer.answer_expression)
                     if check.status == "failed":
                         reason, detail = "sympy_failed", check.detail
                     else:
                         verified = VerifiedQuestion(
                             question=question,
+                            subtopic=subtopic,
                             generator_model=self.generator.model,
                             verifier_model=self.verifier.model,
                             math_check=check.status,
+                            verification=Verification(
+                                verifier_option=answer.chosen_option,
+                                verifier_reasoning=answer.reasoning,
+                                answer_expression=answer.answer_expression,
+                                math_detail=check.detail,
+                            ),
                         )
 
             attempt = Attempt(
@@ -162,7 +181,9 @@ class Orchestrator:
             if verified is not None:
                 verified.id = self.db.save_question(verified)
                 result.question = verified
+                notify("accepted", f"#{verified.id}")
                 return result
+            notify("discarded", reason)
             logger.info("Discarded question (%s): %s", reason, detail)
 
         return result

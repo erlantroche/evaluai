@@ -1,4 +1,4 @@
-"""SQLite persistence: verified-question cache, generation log (metrics) and reports."""
+"""SQLite persistence: verified-question cache, students, answers, tutor cache and metrics."""
 
 from __future__ import annotations
 
@@ -6,10 +6,17 @@ import sqlite3
 import threading
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
-from typing import Literal
+from typing import Any, Literal
 
-from evaluai.schemas import Question, VerifiedQuestion
+from evaluai.schemas import (
+    Question,
+    Student,
+    TutorFeedback,
+    Verification,
+    VerifiedQuestion,
+)
 
 LogStatus = Literal["accepted", "discarded", "error"]
 
@@ -45,7 +52,42 @@ CREATE TABLE IF NOT EXISTS reports (
     reason TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS students (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    target TEXT NOT NULL DEFAULT '',
+    exam_date TEXT NOT NULL,
+    syllabus TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS answers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id INTEGER NOT NULL REFERENCES students (id),
+    question_id INTEGER NOT NULL REFERENCES questions (id),
+    topic TEXT NOT NULL,
+    difficulty INTEGER NOT NULL,
+    chosen_option TEXT NOT NULL,
+    correct INTEGER NOT NULL,
+    error_type TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_answers_student ON answers (student_id);
+
+CREATE TABLE IF NOT EXISTS tutor_feedback (
+    question_id INTEGER NOT NULL REFERENCES questions (id),
+    chosen_option TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    PRIMARY KEY (question_id, chosen_option)
+);
 """
+
+# Columns added after the first release: (table, column, definition).
+MIGRATIONS = (
+    ("questions", "subtopic", "TEXT NOT NULL DEFAULT ''"),
+    ("questions", "verification", "TEXT NOT NULL DEFAULT '{}'"),
+)
 
 
 @dataclass(frozen=True)
@@ -72,6 +114,16 @@ class Metrics:
         return self.seconds / self.accepted if self.accepted else 0.0
 
 
+@dataclass(frozen=True)
+class AnswerRecord:
+    question_id: int
+    topic: str
+    difficulty: int
+    correct: bool
+    error_type: str | None
+    created_at: str
+
+
 class Database:
     """Thin wrapper over sqlite3. Safe to share across Streamlit threads."""
 
@@ -83,53 +135,87 @@ class Database:
         self._lock = threading.Lock()
         with self._lock, self._conn:
             self._conn.executescript(SCHEMA)
+            for table, column, definition in MIGRATIONS:
+                columns = {row["name"] for row in self._conn.execute(f"PRAGMA table_info({table})")}
+                if column not in columns:
+                    self._conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
 
     def close(self) -> None:
         self._conn.close()
 
+    def _write(self, sql: str, params: Iterable[Any] = ()) -> sqlite3.Cursor:
+        with self._lock, self._conn:
+            return self._conn.execute(sql, tuple(params))
+
+    def _one(self, sql: str, params: Iterable[Any] = ()) -> sqlite3.Row | None:
+        with self._lock:
+            return self._conn.execute(sql, tuple(params)).fetchone()
+
+    def _all(self, sql: str, params: Iterable[Any] = ()) -> list[sqlite3.Row]:
+        with self._lock:
+            return self._conn.execute(sql, tuple(params)).fetchall()
+
     # --- questions -------------------------------------------------------
     def save_question(self, item: VerifiedQuestion) -> int:
         q = item.question
-        with self._lock, self._conn:
-            cur = self._conn.execute(
-                "INSERT INTO questions (topic, difficulty, payload, generator_model,"
-                " verifier_model, math_check, source) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (
-                    q.topic,
-                    q.difficulty,
-                    q.model_dump_json(),
-                    item.generator_model,
-                    item.verifier_model,
-                    item.math_check,
-                    item.source,
-                ),
-            )
+        cur = self._write(
+            "INSERT INTO questions (topic, difficulty, payload, subtopic, generator_model,"
+            " verifier_model, math_check, verification, source)"
+            " VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (
+                q.topic,
+                q.difficulty,
+                q.model_dump_json(),
+                item.subtopic,
+                item.generator_model,
+                item.verifier_model,
+                item.math_check,
+                item.verification.model_dump_json(),
+                item.source,
+            ),
+        )
         return int(cur.lastrowid)
 
     def get_question(self, question_id: int) -> VerifiedQuestion | None:
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM questions WHERE id = ?", (question_id,)
-            ).fetchone()
+        row = self._one("SELECT * FROM questions WHERE id = ?", (question_id,))
         return _row_to_question(row) if row else None
 
+    def all_questions(self, *, include_reported: bool = False) -> list[VerifiedQuestion]:
+        where = "" if include_reported else " WHERE reports = 0"
+        return [
+            _row_to_question(r) for r in self._all(f"SELECT * FROM questions{where} ORDER BY id")
+        ]
+
+    def has_stem(self, stem: str) -> bool:
+        return (
+            self._one("SELECT 1 FROM questions WHERE json_extract(payload, '$.stem') = ?", (stem,))
+            is not None
+        )
+
     def cached_question(
-        self, topic: str, difficulty: int, exclude_ids: Iterable[int] = ()
+        self,
+        topic: str,
+        difficulty: int,
+        exclude_ids: Iterable[int] = (),
+        *,
+        subtopic: str = "",
     ) -> VerifiedQuestion | None:
-        """A random unreported verified question the student has not seen yet."""
+        """A random unreported verified question not in `exclude_ids`.
+
+        Questions with the same `subtopic` come first when one is given.
+        """
         excluded = list(exclude_ids)
         not_in = f" AND id NOT IN ({','.join('?' * len(excluded))})" if excluded else ""
-        with self._lock:
-            row = self._conn.execute(
-                "SELECT * FROM questions WHERE topic = ? AND difficulty = ? AND reports = 0"
-                f"{not_in} ORDER BY RANDOM() LIMIT 1",
-                (topic, difficulty, *excluded),
-            ).fetchone()
+        row = self._one(
+            "SELECT * FROM questions WHERE topic = ? AND difficulty = ? AND reports = 0"
+            f"{not_in} ORDER BY (subtopic = ?) DESC, RANDOM() LIMIT 1",
+            (topic, difficulty, *excluded, subtopic),
+        )
         return _row_to_question(row) if row else None
 
     def count_questions(self) -> int:
-        with self._lock:
-            return int(self._conn.execute("SELECT COUNT(*) FROM questions").fetchone()[0])
+        row = self._one("SELECT COUNT(*) FROM questions")
+        return int(row[0]) if row else 0
 
     def report_question(self, question_id: int, reason: str = "") -> None:
         """Student flagged the question as wrong: hide it from the cache."""
@@ -142,6 +228,95 @@ class Database:
                 "UPDATE questions SET reports = reports + 1 WHERE id = ?", (question_id,)
             )
 
+    # --- students and answers -------------------------------------------
+    def create_student(self, student: Student) -> Student:
+        cur = self._write(
+            "INSERT INTO students (name, target, exam_date, syllabus) VALUES (?, ?, ?, ?)",
+            (student.name, student.target, student.exam_date.isoformat(), student.syllabus),
+        )
+        return student.model_copy(update={"id": int(cur.lastrowid)})
+
+    def get_student(self, student_id: int) -> Student | None:
+        row = self._one("SELECT * FROM students WHERE id = ?", (student_id,))
+        if not row:
+            return None
+        return Student(
+            id=row["id"],
+            name=row["name"],
+            target=row["target"],
+            exam_date=date.fromisoformat(row["exam_date"]),
+            syllabus=row["syllabus"],
+        )
+
+    def record_answer(
+        self,
+        *,
+        student_id: int,
+        question: VerifiedQuestion,
+        chosen_option: str,
+        correct: bool,
+        error_type: str | None = None,
+    ) -> None:
+        self._write(
+            "INSERT INTO answers (student_id, question_id, topic, difficulty, chosen_option,"
+            " correct, error_type) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (
+                student_id,
+                question.id,
+                question.question.topic,
+                question.question.difficulty,
+                chosen_option,
+                int(correct),
+                error_type,
+            ),
+        )
+
+    def answer_history(self, student_id: int) -> list[AnswerRecord]:
+        rows = self._all(
+            "SELECT question_id, topic, difficulty, correct, error_type, created_at"
+            " FROM answers WHERE student_id = ? ORDER BY id",
+            (student_id,),
+        )
+        return [
+            AnswerRecord(
+                question_id=r["question_id"],
+                topic=r["topic"],
+                difficulty=r["difficulty"],
+                correct=bool(r["correct"]),
+                error_type=r["error_type"],
+                created_at=r["created_at"],
+            )
+            for r in rows
+        ]
+
+    def seen_question_ids(self, student_id: int) -> set[int]:
+        rows = self._all(
+            "SELECT DISTINCT question_id FROM answers WHERE student_id = ?", (student_id,)
+        )
+        return {r[0] for r in rows}
+
+    # --- tutor feedback cache -------------------------------------------
+    def get_feedback(self, question_id: int, chosen_option: str) -> TutorFeedback | None:
+        row = self._one(
+            "SELECT payload FROM tutor_feedback WHERE question_id = ? AND chosen_option = ?",
+            (question_id, chosen_option),
+        )
+        return TutorFeedback.model_validate_json(row["payload"]) if row else None
+
+    def save_feedback(self, question_id: int, chosen_option: str, feedback: TutorFeedback) -> None:
+        self._write(
+            "INSERT OR REPLACE INTO tutor_feedback (question_id, chosen_option, payload)"
+            " VALUES (?, ?, ?)",
+            (question_id, chosen_option, feedback.model_dump_json()),
+        )
+
+    def all_feedback(self, question_id: int) -> dict[str, TutorFeedback]:
+        rows = self._all(
+            "SELECT chosen_option, payload FROM tutor_feedback WHERE question_id = ?",
+            (question_id,),
+        )
+        return {r["chosen_option"]: TutorFeedback.model_validate_json(r["payload"]) for r in rows}
+
     # --- metrics ---------------------------------------------------------
     def log_generation(
         self,
@@ -153,19 +328,17 @@ class Database:
         api_calls: int = 0,
         seconds: float = 0.0,
     ) -> None:
-        with self._lock, self._conn:
-            self._conn.execute(
-                "INSERT INTO generation_log (topic, difficulty, status, reason, api_calls,"
-                " seconds) VALUES (?, ?, ?, ?, ?, ?)",
-                (topic, difficulty, status, reason, api_calls, seconds),
-            )
+        self._write(
+            "INSERT INTO generation_log (topic, difficulty, status, reason, api_calls,"
+            " seconds) VALUES (?, ?, ?, ?, ?, ?)",
+            (topic, difficulty, status, reason, api_calls, seconds),
+        )
 
     def metrics(self) -> Metrics:
-        with self._lock:
-            rows = self._conn.execute(
-                "SELECT status, reason, COUNT(*) AS n, SUM(api_calls) AS calls,"
-                " SUM(seconds) AS secs FROM generation_log GROUP BY status, reason"
-            ).fetchall()
+        rows = self._all(
+            "SELECT status, reason, COUNT(*) AS n, SUM(api_calls) AS calls,"
+            " SUM(seconds) AS secs FROM generation_log GROUP BY status, reason"
+        )
         counts = {"accepted": 0, "discarded": 0, "error": 0}
         reasons: dict[str, int] = {}
         calls, secs = 0, 0.0
@@ -189,8 +362,10 @@ def _row_to_question(row: sqlite3.Row) -> VerifiedQuestion:
     return VerifiedQuestion(
         id=row["id"],
         question=Question.model_validate_json(row["payload"]),
+        subtopic=row["subtopic"],
         generator_model=row["generator_model"],
         verifier_model=row["verifier_model"],
         math_check=row["math_check"],
+        verification=Verification.model_validate_json(row["verification"] or "{}"),
         source=row["source"],
     )

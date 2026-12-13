@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import re
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
 Topic = Literal["arithmetic", "algebra", "geometry", "trigonometry"]
 OptionLetter = Literal["A", "B", "C", "D"]
+ErrorType = Literal["concept", "calculation", "reading"]
 
 TOPICS: tuple[Topic, ...] = ("arithmetic", "algebra", "geometry", "trigonometry")
 LETTERS: tuple[OptionLetter, ...] = ("A", "B", "C", "D")
@@ -18,8 +20,14 @@ TOPIC_LABELS_ES: dict[str, str] = {
     "geometry": "Geometría",
     "trigonometry": "Trigonometría",
 }
+ERROR_LABELS_ES: dict[str, str] = {
+    "concept": "Concepto",
+    "calculation": "Cálculo",
+    "reading": "Lectura",
+}
 
 _OPTION_PREFIX = re.compile(r"^\s*([A-Da-d])\s*[).:\-]\s+")
+_UNESCAPED_DOLLAR = re.compile(r"(?<!\\)\$")
 
 
 def _normalize(text: str) -> str:
@@ -44,6 +52,8 @@ class Question(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("stem must not be empty")
+        if len(_UNESCAPED_DOLLAR.findall(value)) % 2:
+            raise ValueError("stem has an unbalanced $ (math delimiter); money must not use $")
         return value
 
     @field_validator("options")
@@ -97,12 +107,59 @@ class VerifierAnswer(BaseModel):
         return value.strip().upper() if isinstance(value, str) else value
 
 
+class Verification(BaseModel):
+    """Trace of how a question was verified, shown to students and judges."""
+
+    verifier_option: str = ""
+    verifier_reasoning: str = ""
+    answer_expression: str = ""
+    math_detail: str = ""
+
+
 class VerifiedQuestion(BaseModel):
     """A question that passed cross-model verification, as stored and served."""
 
     id: int | None = None
     question: Question
+    subtopic: str = ""
     generator_model: str = ""
     verifier_model: str = ""
     math_check: Literal["passed", "skipped"] = "skipped"
+    verification: Verification = Field(default_factory=Verification)
     source: Literal["generated", "demo"] = "generated"
+
+
+class TutorFeedback(BaseModel):
+    """The Tutor's explanation after a wrong answer."""
+
+    error_type: ErrorType = Field(
+        description="concept = misunderstood idea or formula; calculation = right method, "
+        "arithmetic or algebra slip; reading = misread or misinterpreted the statement."
+    )
+    diagnosis: str = Field(description="1-2 kind sentences on what likely went wrong.")
+    explanation_steps: list[str] = Field(
+        min_length=1, description="Step-by-step explanation in simple Spanish."
+    )
+    tip: str = Field(description="One short, memorable tip to avoid this mistake.")
+    encouragement: str = Field(description="One short, warm sentence of encouragement.")
+
+
+class Student(BaseModel):
+    id: int | None = None
+    name: str
+    target: str = ""
+    exam_date: date
+    syllabus: str = ""
+
+
+class PlanDayText(BaseModel):
+    """What the Planner LLM writes for one day (the schedule itself is computed in Python)."""
+
+    day: int
+    title: str = Field(description="Short title in Spanish.")
+    activities: list[str] = Field(min_length=1, max_length=4, description="Concrete tasks.")
+
+
+class PlanText(BaseModel):
+    summary: str = Field(description="2-3 encouraging sentences in Spanish about the plan.")
+    days: list[PlanDayText]
