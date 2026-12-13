@@ -1,0 +1,453 @@
+{
+ "version": 1,
+ "questions": [
+  {
+   "item": {
+    "question": {
+     "stem": "En el sistema de ecuaciones lineales $2x + y = 7$ y $x - y = 2$, ¿cuál es el valor de $x$?",
+     "options": [
+      "1",
+      "2",
+      "3",
+      "9"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Sumamos ambas ecuaciones para eliminar la variable y: (2x + y) + (x - y) = 7 + 2.",
+      "Al simplificar la suma obtenemos 3x = 9.",
+      "Dividimos entre 3 en ambos lados de la igualdad y resulta x = 3."
+     ],
+     "topic": "algebra",
+     "difficulty": 1
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Un triángulo rectángulo tiene una hipotenusa de $13\\text{ cm}$ y uno de sus catetos mide $5\\text{ cm}$. ¿Cuál es la longitud del otro cateto?",
+     "options": [
+      "8 cm",
+      "12 cm",
+      "18 cm",
+      "√194 cm"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Identificar la relación del teorema de Pitágoras: $a^2 + b^2 = c^2$, donde $c$ es la hipotenusa y $a$, $b$ son los catetos.",
+      "Sustituir los datos conocidos: $5^2 + b^2 = 13^2$.",
+      "Elevar al cuadrado y despejar $b^2$: $25 + b^2 = 169 \\implies b^2 = 169 - 25 = 144$.",
+      "Calcular la raíz cuadrada para obtener el cateto faltante: $b = \\sqrt{144} = 12\\text{ cm}$. La opción correcta es 12 cm."
+     ],
+     "topic": "geometry",
+     "difficulty": 1
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "¿Cuál es la medida del ángulo agudo $x$ que satisface la ecuación $2\\cos(x) - \\sqrt{3} = 0$?",
+     "options": [
+      "60°",
+      "45°",
+      "30°",
+      "15°"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Se despeja la función trigonométrica de la ecuación: $2\\cos(x) = \\sqrt{3} \\implies \\cos(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Se identifica el ángulo agudo cuyo coseno vale $\\frac{\\sqrt{3}}{2}$, sabiendo que $\\cos(30°) = \\frac{\\sqrt{3}}{2}$.",
+      "Por lo tanto, la medida del ángulo es $x = 30°$."
+     ],
+     "topic": "trigonometry",
+     "difficulty": 1
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Un recipiente se encuentra lleno hasta los $3/5$ de su capacidad. Si se extraen 45 litros de líquido, la cantidad restante equivale al $45\\%$ de su capacidad total. ¿Cuál es la capacidad total del recipiente?",
+     "options": [
+      "250 L",
+      "300 L",
+      "360 L",
+      "450 L"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Convertimos la fracción inicial a porcentaje: $3/5 = 0,60 = 60\\%$.",
+      "La diferencia entre el nivel inicial ($60\\%$) y el nivel final ($45\\%$) corresponde a los 45 litros extraídos: $60\\% - 45\\% = 15\\%$.",
+      "Planteamos la relación indicando que el $15\\%$ de la capacidad total ($C$) es igual a 45 litros: $0,15 \\cdot C = 45$.",
+      "Despejamos la capacidad total: $C = \\frac{45}{0,15} = 300$ litros.",
+      "La respuesta correcta es 300 L."
+     ],
+     "topic": "arithmetic",
+     "difficulty": 2
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "skipped",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Al simplificar la expresión $E = \\frac{3^{x+3} - 3^{x+1}}{3^{x+1} - 3^x}$, ¿cuál es el valor numérico obtenido?",
+     "options": [
+      "3",
+      "4",
+      "12",
+      "24"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Factorizar la potencia de menor exponente en el numerador: $3^{x+3} - 3^{x+1} = 3^{x+1}(3^2 - 1) = 8 \\cdot 3^{x+1}$.",
+      "Factorizar la potencia de menor exponente en el denominador: $3^{x+1} - 3^x = 3^x(3^1 - 1) = 2 \\cdot 3^x$.",
+      "Sustituir las expresiones factorizadas en la fracción: $E = \\frac{8 \\cdot 3^{x+1}}{2 \\cdot 3^x}$.",
+      "Simplificar los coeficientes y aplicar la ley de cociente de potencias de igual base: $E = 4 \\cdot 3^{(x+1)-x} = 4 \\cdot 3^1$.",
+      "Calcular el resultado final: $E = 4 \\cdot 3 = 12$."
+     ],
+     "topic": "algebra",
+     "difficulty": 2
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Un terreno plano tiene la forma de un trapecio rectángulo $ABCD$, donde los lados paralelos son $AB = 12\\text{ m}$ y $CD = 18\\text{ m}$. Los ángulos en los vértices $A$ y $D$ son rectos ($90^\\circ$). Si el lado inclinado $BC$ mide $10\\text{ m}$, ¿cuál es el área del terreno?",
+     "options": [
+      "96 m²",
+      "120 m²",
+      "150 m²",
+      "240 m²"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Se identifica que la altura $h$ del trapecio corresponde a la longitud del lado $AD$, el cual es perpendicular a las bases $AB$ y $CD$.",
+      "Al trazar una perpendicular desde el vértice $B$ hacia la base $CD$, se forma un triángulo rectángulo cuya base mide $CD - AB = 18 - 12 = 6\\text{ m}$ y cuya hipotenusa es $BC = 10\\text{ m}$.",
+      "Aplicando el teorema de Pitágoras, se obtiene la altura: $h = \\sqrt{10^2 - 6^2} = \\sqrt{100 - 36} = \\sqrt{64} = 8\\text{ m}$.",
+      "Se calcula el área del trapecio mediante la fórmula $\\text{Área} = \\frac{AB + CD}{2} \\cdot h = \\frac{12 + 18}{2} \\cdot 8 = 15 \\cdot 8 = 120\\text{ m}^2$."
+     ],
+     "topic": "geometry",
+     "difficulty": 2
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "En un triángulo $ABC$, las longitudes de los lados son $a = 7$, $b = 5$ y $c = 8$. ¿Cuál es la medida del ángulo $A$, opuesto al lado $a$?",
+     "options": [
+      "30°",
+      "45°",
+      "60°",
+      "120°"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Aplicamos la ley de los cosenos para determinar el ángulo $A$: $a^2 = b^2 + c^2 - 2bc \\cos(A)$.",
+      "Sustituimos las longitudes de los lados: $7^2 = 5^2 + 8^2 - 2(5)(8) \\cos(A)$.",
+      "Calculamos los cuadrados y productos: $49 = 25 + 64 - 80 \\cos(A)$, simplificando a $49 = 89 - 80 \\cos(A)$.",
+      "Despejamos el coseno del ángulo $A$: $80 \\cos(A) = 89 - 49 = 40$, lo que da $\\cos(A) = 40/80 = 1/2$.",
+      "Como $\\cos(A) = 1/2$ y $A$ es un ángulo interior de un triángulo, se concluye que la medida del ángulo $A$ es 60°."
+     ],
+     "topic": "trigonometry",
+     "difficulty": 2
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Un comerciante compra cierta cantidad de sacos de café para venderlos en tres días. El primer día vende $2/5$ del total a 12 USD cada saco. El segundo día vende $3/4$ de los sacos que le quedaban a 15 USD cada saco. El tercer día vende los últimos 18 sacos a 10 USD cada saco. ¿Cuál fue el ingreso total, en dólares, obtenido por la venta de todos los sacos?",
+     "options": [
+      "1548",
+      "1566",
+      "1836",
+      "2106"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Se calcula la fracción vendida el segundo día: al restar $2/5$ del total queda $3/5$, de los cuales se vende $3/4 \\times 3/5 = 9/20$ del total.",
+      "Se determina la fracción vendida el tercer día: $1 - (2/5 + 9/20) = 1 - 17/20 = 3/20$ del total.",
+      "Si $3/20$ del total equivale a 18 sacos, el total de sacos comprados es $18 \\times 20 / 3 = 120$ sacos.",
+      "Se calcula el número de sacos vendidos por día: Día 1 = $2/5 \\times 120 = 48$ sacos; Día 2 = $54$ sacos; Día 3 = $18$ sacos.",
+      "Se obtienen los ingresos de cada día: Día 1 = $48 \\times 12 = 576$ USD; Día 2 = $54 \\times 15 = 810$ USD; Día 3 = $18 \\times 10 = 180$ USD.",
+      "Se suma el ingreso total: $576 + 810 + 180 = 1566$ USD."
+     ],
+     "topic": "arithmetic",
+     "difficulty": 3
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Un comerciante prepara mezclas con dos tipos de café, A y B. Al mezclar 3 kg del tipo A con 2 kg del tipo B, obtiene una mezcla cuyo precio por kilogramo es de $18. Si mezcla 2 kg del tipo A con 3 kg del tipo B, el precio por kilogramo de la mezcla es de $16. ¿Cuál es el precio por kilogramo de una mezcla formada por 4 kg del tipo A y 1 kg del tipo B?",
+     "options": [
+      "$14",
+      "$18",
+      "$20",
+      "$22"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Sean $x$ e $y$ los precios por kilogramo del café tipo A y tipo B, respectivamente.",
+      "La primera mezcla pesa 5 kg y su costo total es $5 \\cdot 18 = 90$, por lo que $3x + 2y = 90$.",
+      "La segunda mezcla pesa 5 kg y su costo total es $5 \\cdot 16 = 80$, por lo que $2x + 3y = 80$.",
+      "Sumando ambas ecuaciones se obtiene $5x + 5y = 170 \\implies x + y = 34$. Restándolas se obtiene $x - y = 10$.",
+      "Resolviendo este sistema simple, se llega a $x = 22$ y $y = 12$.",
+      "Para 4 kg del tipo A y 1 kg del tipo B, el precio por kilogramo es $\\frac{4(22) + 1(12)}{5} = \\frac{100}{5} = 20$. El precio es de $20."
+     ],
+     "topic": "algebra",
+     "difficulty": 3
+    },
+    "subtopic": "",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "",
+     "verifier_reasoning": "",
+     "answer_expression": "",
+     "math_detail": ""
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "El precio de lista de una chaqueta es de 360 soles. Durante una liquidación se ofrece con un descuento del 15%. ¿Cuál es el precio final que se paga por la chaqueta?",
+     "options": [
+      "54 soles",
+      "306 soles",
+      "324 soles",
+      "414 soles"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Calculamos el monto correspondiente al 15% de descuento sobre el precio de lista: $360 \\times 0.15 = 54$ soles.",
+      "Restamos el descuento obtenido al precio original para hallar el precio final: $360 - 54 = 306$ soles.",
+      "Por lo tanto, el precio final de la chaqueta es 306 soles."
+     ],
+     "topic": "arithmetic",
+     "difficulty": 1
+    },
+    "subtopic": "percentages",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "skipped",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "Precio de lista: 360 soles. Descuento del 15%: 0.15 * 360 = 54 soles. Precio final: 360 - 54 = 306 soles. Corresponde a la opción B.",
+     "answer_expression": "306",
+     "math_detail": "options are not all numeric"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "¿Cuál es el conjunto solución de la ecuación cuadrática $x^2 - 7x + 10 = 0$?",
+     "options": [
+      "{-5, -2}",
+      "{-7, 10}",
+      "{2, 5}",
+      "{-10, -1}"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Identificamos la ecuación cuadrática: $x^2 - 7x + 10 = 0$.",
+      "Buscamos dos números que multiplicados den $10$ y sumados den $-7$; estos números son $-2$ y $-5$.",
+      "Factorizamos la ecuación como $(x - 2)(x - 5) = 0$.",
+      "Igualamos cada factor a cero para obtener las raíces: $x - 2 = 0 \\implies x = 2$, y $x - 5 = 0 \\implies x = 5$.",
+      "Por lo tanto, el conjunto solución es {2, 5}."
+     ],
+     "topic": "algebra",
+     "difficulty": 1
+    },
+    "subtopic": "quadratic equations",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "skipped",
+    "verification": {
+     "verifier_option": "C",
+     "verifier_reasoning": "Factorizamos x^2 - 7x + 10 = 0 buscando dos números que sumen -7 y multipliquen 10: -2 y -5. Así, (x - 2)(x - 5) = 0, de donde x = 2 o x = 5. El conjunto solución es {2, 5}, que corresponde a la opción C.",
+     "answer_expression": "",
+     "math_detail": "options are not all numeric"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "En un triángulo rectángulo, la hipotenusa mide $15\\text{ cm}$ y uno de sus catetos mide $9\\text{ cm}$. ¿Cuál es la longitud del otro cateto?",
+     "options": [
+      "6 cm",
+      "8 cm",
+      "12 cm",
+      "18 cm"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Por el teorema de Pitágoras, la relación entre los catetos $a$ y $b$ y la hipotenusa $c$ es $a^2 + b^2 = c^2$.",
+      "Sustituimos los valores conocidos: $9^2 + b^2 = 15^2$.",
+      "Calculamos las potencias y despejamos $b^2$: $81 + b^2 = 225$, de donde $b^2 = 225 - 81 = 144$.",
+      "Extraemos la raíz cuadrada para hallar la longitud del cateto: $b = \\sqrt{144} = 12\\text{ cm}$.",
+      "Por lo tanto, la longitud del otro cateto es 12 cm."
+     ],
+     "topic": "geometry",
+     "difficulty": 1
+    },
+    "subtopic": "Pythagorean theorem",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "C",
+     "verifier_reasoning": "Usando el teorema de Pitagoras, c^2 = a^2 + b^2. Con hipotenusa c = 15 y cateto a = 9, tenemos b^2 = 15^2 - 9^2 = 225 - 81 = 144. Por lo tanto, b = sqrt(144) = 12 cm.",
+     "answer_expression": "12",
+     "math_detail": "value 12 matches C"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "¿Cuál es la menor solución positiva de la ecuación trigonométrica $2\\sin(x) - \\sqrt{3} = 0$?",
+     "options": [
+      "30°",
+      "45°",
+      "60°",
+      "120°"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Despejamos la función trigonométrica en la ecuación: $2\\sin(x) = \\sqrt{3}$, de donde $\\sin(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Buscamos el menor ángulo positivo en el primer cuadrante cuyo seno sea $\\frac{\\sqrt{3}}{2}$.",
+      "Por las razones trigonométricas de ángulos notables, sabemos que $\\sin(60°) = \\frac{\\sqrt{3}}{2}$.",
+      "Por lo tanto, la menor solución positiva es 60°."
+     ],
+     "topic": "trigonometry",
+     "difficulty": 1
+    },
+    "subtopic": "simple trigonometric equations",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "C",
+     "verifier_reasoning": "2*sin(x) - sqrt(3) = 0 implies sin(x) = sqrt(3)/2. In degrees, the positive solutions are x = 60 + 360*k and x = 120 + 360*k for integers k >= 0. The smallest positive solution is 60 degrees, which corresponds to option C.",
+     "answer_expression": "60",
+     "math_detail": "value 60 matches C"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {}
+  }
+ ]
+}

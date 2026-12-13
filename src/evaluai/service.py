@@ -1,0 +1,365 @@
+"""Application service: the single entry point used by the Streamlit UI.
+
+Policy (deterministic, no LLM decides it):
+- Verified questions are served from the SQLite cache first (instant).
+- In live mode, new questions are generated when the cache runs out, for "similar"
+  questions, and for students who pasted a syllabus (personalized). The next one is
+  prefetched in the background so the student rarely waits.
+- If the API fails or quota runs out, the student still gets cached verified questions.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import threading
+from concurrent.futures import Future, ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FutureTimeout
+from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
+
+from evaluai.agents.planner import (
+    PlannerAgent,
+    StudyPlan,
+    TopicMastery,
+    assemble_plan,
+    build_schedule,
+    compute_mastery,
+    recommend,
+)
+from evaluai.agents.tutor import TutorAgent, fallback_feedback
+from evaluai.config import ConfigError, Settings, load_settings
+from evaluai.db import Database, Metrics
+from evaluai.llm import GeminiClient, LLMClient, LLMError, LLMQuotaError
+from evaluai.orchestrator import GenerationResult, Orchestrator, StepCallback
+from evaluai.schemas import (
+    Student,
+    Topic,
+    TutorFeedback,
+    VerifiedQuestion,
+)
+
+logger = logging.getLogger(__name__)
+
+DEMO_PATH = Path(__file__).resolve().parents[2] / "data" / "demo_questions.json"
+PREFETCH_WAIT_SECONDS = 120
+
+NOTICE_QUOTA = "Se agotó por ahora la cuota gratuita de IA. Te mostramos preguntas ya verificadas."
+NOTICE_API = "No pudimos conectar con la IA. Te mostramos una pregunta ya verificada."
+NOTICE_UNVERIFIED = (
+    "No logramos verificar una pregunta nueva a tiempo, así que te mostramos una ya verificada."
+)
+NOTICE_REPEAT = "Ya respondiste todas las preguntas de este nivel; repasemos una anterior."
+
+
+@dataclass(frozen=True)
+class ServedQuestion:
+    item: VerifiedQuestion
+    from_cache: bool
+    notice: str = ""
+
+
+@dataclass(frozen=True)
+class AnswerOutcome:
+    correct: bool
+    correct_option: str
+    feedback: TutorFeedback | None  # None when the answer is correct
+    error_type: str | None  # None if correct or the mistake could not be classified
+    notice: str = ""
+
+
+class EvaluAI:
+    def __init__(
+        self,
+        settings: Settings,
+        db: Database,
+        *,
+        llm: LLMClient | None = None,
+        background_llm: LLMClient | None = None,
+        force_demo: bool = False,
+        config_warning: str = "",
+    ) -> None:
+        self.settings = settings
+        self.db = db
+        self.config_warning = config_warning
+        self.live = settings.llm_enabled and not settings.demo_mode and not force_demo
+        self.orchestrator: Orchestrator | None = None
+        self._bg_orchestrator: Orchestrator | None = None
+        self.tutor: TutorAgent | None = None
+        self.planner: PlannerAgent | None = None
+        if self.live:
+            llm = llm or GeminiClient(settings.gemini_api_key)
+            # Background work gets its own client so per-question metrics stay accurate.
+            background_llm = background_llm or (
+                GeminiClient(settings.gemini_api_key) if isinstance(llm, GeminiClient) else llm
+            )
+            models = {
+                "generator_model": settings.generator_model,
+                "verifier_model": settings.verifier_model,
+            }
+            self.orchestrator = Orchestrator(db, llm, **models)
+            self._bg_orchestrator = Orchestrator(db, background_llm, **models)
+            self.tutor = TutorAgent(llm, settings.generator_model)
+            self.planner = PlannerAgent(llm, settings.generator_model)
+        self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="evaluai-bg")
+        self._prefetch: dict[tuple[int, str, int], Future[GenerationResult]] = {}
+        self._refilling: set[tuple[str, int]] = set()
+        self._lock = threading.Lock()
+
+    @classmethod
+    def from_env(cls) -> EvaluAI:
+        """Build from environment variables. Falls back to demo mode if config is missing."""
+        try:
+            settings, warning, force_demo = load_settings(), "", False
+        except ConfigError as exc:
+            settings, warning, force_demo = load_settings(require_llm=False), str(exc), True
+        service = cls(
+            settings, Database(settings.db_path), force_demo=force_demo, config_warning=warning
+        )
+        service.load_demo()
+        return service
+
+    # --- demo data -------------------------------------------------------
+    def load_demo(self, path: Path = DEMO_PATH) -> int:
+        """Import pre-generated verified questions (and tutor feedback) if not present."""
+        if not path.exists():
+            return 0
+        data = json.loads(path.read_text(encoding="utf-8"))
+        added = 0
+        for entry in data.get("questions", []):
+            item = VerifiedQuestion.model_validate(entry["item"])
+            if self.db.has_stem(item.question.stem):
+                continue
+            item = item.model_copy(update={"id": None, "source": "demo"})
+            question_id = self.db.save_question(item)
+            for letter, feedback in entry.get("tutor_feedback", {}).items():
+                self.db.save_feedback(question_id, letter, TutorFeedback.model_validate(feedback))
+            added += 1
+        return added
+
+    # --- students --------------------------------------------------------
+    def create_student(
+        self, name: str, exam_date: date, target: str = "", syllabus: str = ""
+    ) -> Student:
+        name = name.strip()[:80]
+        if not name:
+            raise ValueError("El nombre no puede estar vacío.")
+        student = Student(
+            name=name, exam_date=exam_date, target=target.strip()[:200], syllabus=syllabus.strip()
+        )
+        return self.db.create_student(student)
+
+    def get_student(self, student_id: int) -> Student | None:
+        return self.db.get_student(student_id)
+
+    # --- practice --------------------------------------------------------
+    def recommend(self, student: Student) -> tuple[Topic, int]:
+        return recommend(self.db.answer_history(student.id))
+
+    def next_question(
+        self,
+        student: Student,
+        topic: Topic,
+        difficulty: int,
+        *,
+        similar_to: VerifiedQuestion | None = None,
+        exclude: set[int] | frozenset[int] = frozenset(),
+        on_step: StepCallback | None = None,
+    ) -> ServedQuestion | None:
+        """Pick the next question. Returns None only if there is nothing at all to show."""
+        seen = self.db.seen_question_ids(student.id) | set(exclude)
+        if similar_to is not None and similar_to.id is not None:
+            seen.add(similar_to.id)
+        key = (student.id, topic, difficulty)
+
+        if similar_to is not None:
+            cached = self.db.cached_question(topic, difficulty, seen, subtopic=similar_to.subtopic)
+            if cached and similar_to.subtopic and cached.subtopic == similar_to.subtopic:
+                return ServedQuestion(cached, from_cache=True)
+            if not self.live:
+                return self._fallback(topic, difficulty, seen, "")
+            served = self._generate(student, topic, difficulty, seen, on_step, similar_to)
+            return served
+
+        future = self._take_prefetch(key)
+        if future is not None:
+            try:
+                result = future.result(timeout=PREFETCH_WAIT_SECONDS)
+            except (FutureTimeout, Exception) as exc:  # noqa: BLE001 - never break the UI
+                logger.warning("Prefetch failed: %s", exc)
+                result = None
+            if result and result.ok and result.question.id not in seen:
+                self._start_prefetch(student, topic, difficulty)
+                return ServedQuestion(result.question, from_cache=False)
+
+        personalized = self.live and bool(student.syllabus)
+        if not personalized:
+            cached = self.db.cached_question(topic, difficulty, seen)
+            if cached:
+                self._maybe_refill(topic, difficulty, seen | {cached.id})
+                return ServedQuestion(cached, from_cache=True)
+        if not self.live:
+            return self._fallback(topic, difficulty, seen, "")
+        served = self._generate(student, topic, difficulty, seen, on_step, None)
+        if personalized and not served.from_cache:
+            self._start_prefetch(student, topic, difficulty)
+        return served
+
+    def answer(self, student: Student, item: VerifiedQuestion, chosen_option: str) -> AnswerOutcome:
+        """Grade an answer, get the Tutor's explanation if wrong, and record it."""
+        question = item.question
+        correct = chosen_option == question.correct_option
+        feedback, error_type, notice = None, None, ""
+        if not correct:
+            feedback = self.db.get_feedback(item.id, chosen_option)
+            if feedback is None and self.tutor is not None:
+                try:
+                    feedback = self.tutor.explain(question, chosen_option)
+                    self.db.save_feedback(item.id, chosen_option, feedback)
+                except LLMError:
+                    notice = (
+                        "El Tutor no está disponible ahora; te mostramos la solución verificada."
+                    )
+            if feedback is not None:
+                error_type = feedback.error_type
+            else:
+                feedback = fallback_feedback(question, chosen_option)
+        self.db.record_answer(
+            student_id=student.id,
+            question=item,
+            chosen_option=chosen_option,
+            correct=correct,
+            error_type=error_type,
+        )
+        return AnswerOutcome(correct, question.correct_option, feedback, error_type, notice)
+
+    def report(self, item: VerifiedQuestion, reason: str = "") -> None:
+        if item.id is not None:
+            self.db.report_question(item.id, reason)
+
+    # --- progress and plan ----------------------------------------------
+    def mastery(self, student: Student) -> list[TopicMastery]:
+        return compute_mastery(self.db.answer_history(student.id))
+
+    def answered_count(self, student: Student) -> int:
+        return len(self.db.answer_history(student.id))
+
+    def plan(self, student: Student, today: date | None = None) -> StudyPlan:
+        today = today or date.today()
+        mastery = self.mastery(student)
+        schedule = build_schedule(mastery, student.exam_date, today)
+        text = None
+        if self.planner is not None:
+            try:
+                text = self.planner.write(student, mastery, schedule, today)
+            except LLMError as exc:
+                logger.warning("Planner unavailable: %s", exc)
+        return assemble_plan(student, mastery, schedule, today, text)
+
+    def metrics(self) -> Metrics:
+        return self.db.metrics()
+
+    def question_count(self) -> int:
+        return self.db.count_questions()
+
+    # --- internals -------------------------------------------------------
+    def _generate(
+        self,
+        student: Student,
+        topic: Topic,
+        difficulty: int,
+        seen: set[int],
+        on_step: StepCallback | None,
+        similar_to: VerifiedQuestion | None,
+    ) -> ServedQuestion | None:
+        assert self.orchestrator is not None
+        try:
+            result = self.orchestrator.generate_verified(
+                topic,
+                difficulty,
+                syllabus=student.syllabus,
+                target=student.target,
+                similar_to=similar_to.question.stem if similar_to else "",
+                subtopic=similar_to.subtopic if similar_to and similar_to.subtopic else None,
+                on_step=on_step,
+            )
+        except LLMQuotaError:
+            return self._fallback(topic, difficulty, seen, NOTICE_QUOTA)
+        except LLMError as exc:
+            logger.warning("Generation failed: %s", exc)
+            return self._fallback(topic, difficulty, seen, NOTICE_API)
+        if result.ok:
+            return ServedQuestion(result.question, from_cache=False)
+        return self._fallback(topic, difficulty, seen, NOTICE_UNVERIFIED)
+
+    def _fallback(
+        self, topic: Topic, difficulty: int, seen: set[int], notice: str
+    ) -> ServedQuestion | None:
+        """Cached question: same level, then any level of the topic, then a repeat."""
+        for level in (difficulty, *(d for d in (1, 2, 3) if d != difficulty)):
+            cached = self.db.cached_question(topic, level, seen)
+            if cached:
+                return ServedQuestion(cached, from_cache=True, notice=notice)
+        cached = self.db.cached_question(topic, difficulty) or next(
+            (q for d in (1, 2, 3) if (q := self.db.cached_question(topic, d))), None
+        )
+        if cached:
+            return ServedQuestion(cached, from_cache=True, notice=notice or NOTICE_REPEAT)
+        return None
+
+    def _take_prefetch(self, key: tuple[int, str, int]) -> Future[GenerationResult] | None:
+        with self._lock:
+            return self._prefetch.pop(key, None)
+
+    def _start_prefetch(self, student: Student, topic: Topic, difficulty: int) -> None:
+        """Generate this student's next personalized question in the background."""
+        if self._bg_orchestrator is None:
+            return
+        key = (student.id, topic, difficulty)
+        with self._lock:
+            if key in self._prefetch:
+                return
+            self._prefetch[key] = self._pool.submit(
+                self._bg_orchestrator.generate_verified,
+                topic,
+                difficulty,
+                syllabus=student.syllabus,
+                target=student.target,
+            )
+
+    def _maybe_refill(self, topic: Topic, difficulty: int, seen: set[int]) -> None:
+        """If the student is about to run out of cached questions, generate one more."""
+        if self._bg_orchestrator is None or self.db.cached_question(topic, difficulty, seen):
+            return
+        with self._lock:
+            if (topic, difficulty) in self._refilling:
+                return
+            self._refilling.add((topic, difficulty))
+        self._pool.submit(self._refill, topic, difficulty)
+
+    def _refill(self, topic: Topic, difficulty: int) -> None:
+        try:
+            self._bg_orchestrator.generate_verified(topic, difficulty)
+        except LLMError as exc:
+            logger.warning("Background refill failed: %s", exc)
+        finally:
+            with self._lock:
+                self._refilling.discard((topic, difficulty))
+
+
+def export_demo(db: Database, path: Path = DEMO_PATH) -> int:
+    """Write every unreported verified question (with cached tutor feedback) to JSON."""
+    entries = []
+    for item in db.all_questions():
+        feedback = db.all_feedback(item.id)
+        entries.append(
+            {
+                "item": item.model_dump(mode="json", exclude={"id"}),
+                "tutor_feedback": {k: v.model_dump(mode="json") for k, v in feedback.items()},
+            }
+        )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {"version": 1, "questions": entries}
+    path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return len(entries)
