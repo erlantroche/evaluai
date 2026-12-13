@@ -16,6 +16,8 @@ from evaluai.llm import LLMError, LLMQuotaError
 from evaluai.orchestrator import Orchestrator
 from evaluai.schemas import TOPICS
 
+MAX_ERRORS_IN_ROW = 3
+
 
 def _print_metrics(title: str, m: Metrics) -> None:
     print(f"\n== {title} ==")
@@ -31,10 +33,10 @@ def _print_metrics(title: str, m: Metrics) -> None:
 def cmd_generate(args: argparse.Namespace) -> int:
     settings = load_settings(require_llm=True)
     db = Database(settings.db_path)
-    orch = Orchestrator.from_settings(settings, db)
+    orch = Orchestrator.from_settings(settings, db, patient=True)
     print(f"Generator: {settings.generator_model} | Verifier: {settings.verifier_model}")
 
-    accepted, discarded, calls, seconds = 0, 0, 0, 0.0
+    accepted, discarded, calls, seconds, errors_in_row = 0, 0, 0, 0.0, 0
     for i in range(args.n):
         topic = args.topic or TOPICS[i % len(TOPICS)]
         difficulty = args.difficulty or (i // len(TOPICS)) % 3 + 1
@@ -44,8 +46,13 @@ def cmd_generate(args: argparse.Namespace) -> int:
             print("\nGemini quota/rate limit reached. Stopping; try again in a few minutes.")
             break
         except LLMError as exc:
-            print(f"\nLLM error: {exc}")
-            break
+            errors_in_row += 1
+            print(f"ERR  [{topic} d{difficulty}] {exc}")
+            if errors_in_row >= MAX_ERRORS_IN_ROW:
+                print("Too many errors in a row. Stopping; try again later.")
+                break
+            continue
+        errors_in_row = 0
         discarded += sum(not a.accepted for a in result.attempts)
         calls += result.api_calls
         seconds += result.seconds

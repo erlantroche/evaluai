@@ -81,10 +81,18 @@ class Orchestrator:
         self.rng = rng or random.Random()
 
     @classmethod
-    def from_settings(cls, settings: Settings, db: Database | None = None) -> Orchestrator:
+    def from_settings(
+        cls, settings: Settings, db: Database | None = None, *, patient: bool = False
+    ) -> Orchestrator:
+        """Build with the real Gemini client. `patient` retries longer (batch jobs)."""
+        llm = (
+            GeminiClient(settings.gemini_api_key, max_attempts=7, max_wait=60)
+            if patient
+            else GeminiClient(settings.gemini_api_key)
+        )
         return cls(
             db or Database(settings.db_path),
-            GeminiClient(settings.gemini_api_key),
+            llm,
             generator_model=settings.generator_model,
             verifier_model=settings.verifier_model,
         )

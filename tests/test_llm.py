@@ -77,6 +77,6 @@ def test_invalid_output_raises_output_error(text):
 
 def test_network_errors_are_retried_then_reported():
     client, sleeps = make_client([ConnectionError("down")] * 3)
-    with pytest.raises(LLMError, match="Network"):
+    with pytest.raises(LLMError, match="network error"):
         call(client)
     assert client.stats.calls == 3 and len(sleeps) == 2

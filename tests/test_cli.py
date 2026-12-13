@@ -20,7 +20,7 @@ def env(monkeypatch, tmp_path):
 
 
 def use_fake_llm(monkeypatch, responses):
-    def from_settings(settings, db=None):
+    def from_settings(settings, db=None, **_):
         return Orchestrator(
             db, FakeLLM(responses), generator_model=GEN_MODEL, verifier_model=VER_MODEL
         )

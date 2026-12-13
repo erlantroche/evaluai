@@ -83,7 +83,8 @@ def _log_retry(state: RetryCallState) -> None:
     exc = state.outcome.exception() if state.outcome else None
     code = getattr(exc, "code", type(exc).__name__)
     wait = state.next_action.sleep if state.next_action else 0
-    logger.warning("Gemini error %s; retry %d in %.0fs", code, state.attempt_number, wait)
+    model = state.args[0] if state.args else "?"
+    logger.warning("%s: error %s; retry %d in %.0fs", model, code, state.attempt_number, wait)
 
 
 class GeminiClient:
@@ -121,15 +122,15 @@ class GeminiClient:
             response = retrying(self._send, model, prompt, config)
         except errors.APIError as exc:
             if exc.code == 429:
-                raise LLMQuotaError("Gemini rate limit or quota exceeded.") from exc
+                raise LLMQuotaError(f"{model}: rate limit or quota exceeded.") from exc
             if exc.code in (400, 401, 403, 404):
                 raise LLMError(
-                    f"Gemini rejected the request ({exc.code} {exc.status}). "
+                    f"{model}: request rejected ({exc.code} {exc.status}). "
                     "Check GEMINI_API_KEY and the model names."
                 ) from exc
-            raise LLMError(f"Gemini API error ({exc.code} {exc.status}).") from exc
+            raise LLMError(f"{model}: API error ({exc.code} {exc.status}).") from exc
         except NETWORK_ERRORS as exc:
-            raise LLMError("Network error while contacting Gemini.") from exc
+            raise LLMError(f"{model}: network error while contacting Gemini.") from exc
 
         text = response.text
         if not text:
