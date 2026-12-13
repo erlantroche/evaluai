@@ -16,8 +16,8 @@ def load(name: str) -> str:
     return (_DIR / f"{name}.md").read_text(encoding="utf-8").strip()
 
 
-def render(name: str, **values: object) -> str:
-    text = load(name)
+def render(template: str, /, **values: object) -> str:
+    text = load(template)
     for key, value in values.items():
         text = text.replace("{{" + key + "}}", str(value))
     return text

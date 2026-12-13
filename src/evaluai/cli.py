@@ -9,12 +9,15 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+from pathlib import Path
 
+from evaluai.agents.tutor import TutorAgent
 from evaluai.config import ConfigError, load_settings
 from evaluai.db import Database, Metrics
-from evaluai.llm import LLMError, LLMQuotaError
+from evaluai.llm import GeminiClient, LLMError, LLMQuotaError
 from evaluai.orchestrator import Orchestrator
-from evaluai.schemas import TOPICS
+from evaluai.schemas import LETTERS, TOPICS
+from evaluai.service import DEMO_PATH, export_demo
 
 MAX_ERRORS_IN_ROW = 3
 
@@ -85,6 +88,44 @@ def cmd_stats(_: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_prepare_demo(args: argparse.Namespace) -> int:
+    """Pre-compute Tutor feedback for every wrong option, then export the demo file."""
+    settings = load_settings(require_llm=True)
+    db = Database(settings.db_path)
+    tutor = TutorAgent(
+        GeminiClient(settings.gemini_api_key, max_attempts=7, max_wait=60),
+        settings.generator_model,
+    )
+    questions = db.all_questions()
+    done = 0
+    for item in questions:
+        cached = db.all_feedback(item.id)
+        for letter in LETTERS:
+            if letter == item.question.correct_option or letter in cached:
+                continue
+            try:
+                db.save_feedback(item.id, letter, tutor.explain(item.question, letter))
+                done += 1
+            except LLMQuotaError:
+                print("Quota reached; run again later to finish. Exporting what we have.")
+                return _export(db, args.output)
+            except LLMError as exc:
+                print(f"skip #{item.id} {letter}: {exc}")
+        print(f"#{item.id} ready ({done} explanations generated so far)")
+    return _export(db, args.output)
+
+
+def _export(db: Database, output: str) -> int:
+    count = export_demo(db, Path(output))
+    print(f"Exported {count} questions to {output}")
+    return 0
+
+
+def cmd_export_demo(args: argparse.Namespace) -> int:
+    settings = load_settings(require_llm=False)
+    return _export(Database(settings.db_path), args.output)
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="evaluai", description="EvaluAI command line")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -97,6 +138,14 @@ def main(argv: list[str] | None = None) -> int:
 
     stats = sub.add_parser("stats", help="show generation metrics")
     stats.set_defaults(func=cmd_stats)
+
+    prep = sub.add_parser("prepare-demo", help="cache Tutor feedback and export demo data")
+    prep.add_argument("--output", default=str(DEMO_PATH))
+    prep.set_defaults(func=cmd_prepare_demo)
+
+    export = sub.add_parser("export-demo", help="export verified questions to the demo file")
+    export.add_argument("--output", default=str(DEMO_PATH))
+    export.set_defaults(func=cmd_export_demo)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
