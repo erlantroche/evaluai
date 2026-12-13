@@ -1,0 +1,5 @@
+<question>
+{{stem}}
+</question>
+
+{{options}}

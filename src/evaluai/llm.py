@@ -6,12 +6,12 @@ spend real quota.
 
 from __future__ import annotations
 
+import importlib
 import logging
 import time
 from dataclasses import dataclass
 from typing import Protocol, TypeVar
 
-import httpx
 from pydantic import BaseModel, ValidationError
 from tenacity import (
     RetryCallState,
@@ -27,6 +27,20 @@ T = TypeVar("T", bound=BaseModel)
 
 RETRYABLE_CODES = frozenset({429, 500, 502, 503, 504})
 REQUEST_TIMEOUT_MS = 90_000
+
+
+def _network_errors() -> tuple[type[BaseException], ...]:
+    """Transport errors of whichever HTTP library the SDK uses (httpx2 or httpx)."""
+    found: list[type[BaseException]] = [ConnectionError, TimeoutError]
+    for name in ("httpx2", "httpx"):
+        try:
+            found.append(importlib.import_module(name).TransportError)
+        except (ImportError, AttributeError):
+            continue
+    return tuple(found)
+
+
+NETWORK_ERRORS = _network_errors()
 
 
 class LLMError(RuntimeError):
@@ -62,7 +76,7 @@ def _is_retryable(exc: BaseException) -> bool:
 
     if isinstance(exc, errors.APIError):
         return exc.code in RETRYABLE_CODES
-    return isinstance(exc, httpx.TransportError)
+    return isinstance(exc, NETWORK_ERRORS)
 
 
 def _log_retry(state: RetryCallState) -> None:
@@ -84,6 +98,7 @@ class GeminiClient:
         )
         self._max_attempts = max_attempts
         self._max_wait = max_wait
+        self._sleep = time.sleep  # replaceable in tests
         self.stats = UsageStats()
 
     def generate(self, *, model: str, system: str, prompt: str, schema: type[T]) -> T:
@@ -99,6 +114,7 @@ class GeminiClient:
             wait=wait_exponential(multiplier=2, min=2, max=self._max_wait),
             retry=retry_if_exception(_is_retryable),
             before_sleep=_log_retry,
+            sleep=self._sleep,
             reraise=True,
         )
         try:
@@ -112,7 +128,7 @@ class GeminiClient:
                     "Check GEMINI_API_KEY and the model names."
                 ) from exc
             raise LLMError(f"Gemini API error ({exc.code} {exc.status}).") from exc
-        except httpx.TransportError as exc:
+        except NETWORK_ERRORS as exc:
             raise LLMError("Network error while contacting Gemini.") from exc
 
         text = response.text

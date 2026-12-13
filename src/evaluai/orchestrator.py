@@ -1,0 +1,168 @@
+"""Deterministic orchestrator (plain Python, not an LLM).
+
+Pipeline for each attempt:
+    Generator -> Verifier (different model, blind) -> SymPy check -> save
+A question is discarded and regenerated (up to `max_retries` times) when the
+Verifier disagrees, flags it as ill-posed, SymPy contradicts it, or the model
+output is invalid. Every attempt is logged for metrics.
+"""
+
+from __future__ import annotations
+
+import logging
+import random
+import time
+from dataclasses import dataclass, field
+from typing import Literal
+
+from evaluai import math_check
+from evaluai.agents.generator import SUBTOPICS, GeneratorAgent
+from evaluai.agents.verifier import VerifierAgent
+from evaluai.config import Settings
+from evaluai.db import Database
+from evaluai.llm import GeminiClient, LLMClient, LLMError, LLMOutputError
+from evaluai.schemas import Topic, VerifiedQuestion
+
+logger = logging.getLogger(__name__)
+
+DiscardReason = Literal["invalid_output", "ill_posed", "mismatch", "sympy_failed"]
+
+
+@dataclass(frozen=True)
+class Attempt:
+    accepted: bool
+    reason: str = ""  # DiscardReason when not accepted
+    detail: str = ""
+    api_calls: int = 0
+    seconds: float = 0.0
+
+
+@dataclass
+class GenerationResult:
+    question: VerifiedQuestion | None
+    attempts: list[Attempt] = field(default_factory=list)
+
+    @property
+    def ok(self) -> bool:
+        return self.question is not None
+
+    @property
+    def api_calls(self) -> int:
+        return sum(a.api_calls for a in self.attempts)
+
+    @property
+    def seconds(self) -> float:
+        return sum(a.seconds for a in self.attempts)
+
+
+class Orchestrator:
+    def __init__(
+        self,
+        db: Database,
+        llm: LLMClient,
+        *,
+        generator_model: str,
+        verifier_model: str,
+        max_retries: int = 2,
+        rng: random.Random | None = None,
+    ) -> None:
+        self.db = db
+        self.llm = llm
+        self.generator = GeneratorAgent(llm, generator_model)
+        self.verifier = VerifierAgent(llm, verifier_model)
+        self.max_retries = max_retries
+        self.rng = rng or random.Random()
+
+    @classmethod
+    def from_settings(cls, settings: Settings, db: Database | None = None) -> Orchestrator:
+        return cls(
+            db or Database(settings.db_path),
+            GeminiClient(settings.gemini_api_key),
+            generator_model=settings.generator_model,
+            verifier_model=settings.verifier_model,
+        )
+
+    def generate_verified(
+        self,
+        topic: Topic,
+        difficulty: int,
+        *,
+        syllabus: str = "",
+        target: str = "",
+        similar_to: str = "",
+        subtopic: str | None = None,
+    ) -> GenerationResult:
+        """Generate one cross-verified question, or return a result with question=None.
+
+        Raises:
+            LLMError: quota, network or auth problems (logged as status "error").
+        """
+        subtopic = subtopic or self.rng.choice(SUBTOPICS[topic])
+        result = GenerationResult(question=None)
+
+        for _ in range(1 + self.max_retries):
+            calls_before, start = self.llm.stats.calls, time.perf_counter()
+            reason, detail, verified = "", "", None
+            try:
+                question = self.generator.generate(
+                    topic,
+                    difficulty,
+                    subtopic=subtopic,
+                    syllabus=syllabus,
+                    target=target,
+                    similar_to=similar_to,
+                )
+                answer = self.verifier.solve(question.stem, question.options)
+            except LLMOutputError as exc:
+                reason, detail = "invalid_output", str(exc)
+            except LLMError as exc:
+                self.db.log_generation(
+                    topic=topic,
+                    difficulty=difficulty,
+                    status="error",
+                    reason=type(exc).__name__,
+                    api_calls=self.llm.stats.calls - calls_before,
+                    seconds=time.perf_counter() - start,
+                )
+                raise
+            else:
+                if not answer.well_posed:
+                    reason, detail = "ill_posed", answer.reasoning[:300]
+                elif answer.chosen_option != question.correct_option:
+                    reason = "mismatch"
+                    detail = f"generator={question.correct_option} verifier={answer.chosen_option}"
+                else:
+                    check = math_check.check(question, answer.answer_expression)
+                    if check.status == "failed":
+                        reason, detail = "sympy_failed", check.detail
+                    else:
+                        verified = VerifiedQuestion(
+                            question=question,
+                            generator_model=self.generator.model,
+                            verifier_model=self.verifier.model,
+                            math_check=check.status,
+                        )
+
+            attempt = Attempt(
+                accepted=verified is not None,
+                reason=reason,
+                detail=detail,
+                api_calls=self.llm.stats.calls - calls_before,
+                seconds=time.perf_counter() - start,
+            )
+            result.attempts.append(attempt)
+            self.db.log_generation(
+                topic=topic,
+                difficulty=difficulty,
+                status="accepted" if attempt.accepted else "discarded",
+                reason=reason,
+                api_calls=attempt.api_calls,
+                seconds=attempt.seconds,
+            )
+            if verified is not None:
+                verified.id = self.db.save_question(verified)
+                result.question = verified
+                return result
+            logger.info("Discarded question (%s): %s", reason, detail)
+
+        return result
