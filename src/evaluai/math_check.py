@@ -121,7 +121,7 @@ def to_number(text: str) -> float | None:
         value = complex(expr.evalf(30))
     except (TypeError, ValueError):
         return None
-    if abs(value.imag) > 1e-12 or not math.isfinite(value.real):
+    if abs(value.imag) > 1e-12 or not math.isfinite(value.real) or abs(value.real) > 1e15:
         return None
     return value.real
 

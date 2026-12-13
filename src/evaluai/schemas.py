@@ -19,7 +19,7 @@ TOPIC_LABELS_ES: dict[str, str] = {
     "trigonometry": "Trigonometría",
 }
 
-_OPTION_PREFIX = re.compile(r"^\s*[A-Da-d]\s*[).:\-]\s+")
+_OPTION_PREFIX = re.compile(r"^\s*([A-Da-d])\s*[).:\-]\s+")
 
 
 def _normalize(text: str) -> str:
@@ -49,7 +49,12 @@ class Question(BaseModel):
     @field_validator("options")
     @classmethod
     def _clean_options(cls, value: list[str]) -> list[str]:
-        cleaned = [_OPTION_PREFIX.sub("", option).strip() for option in value]
+        # Strip "A) " style labels only if all four options carry them in order, so an
+        # algebra option such as "a - b" is never mistaken for a label.
+        labels = [_OPTION_PREFIX.match(option) for option in value]
+        if all(labels) and [m.group(1).upper() for m in labels] == list(LETTERS):
+            value = [_OPTION_PREFIX.sub("", option, count=1) for option in value]
+        cleaned = [option.strip() for option in value]
         if any(not option for option in cleaned):
             raise ValueError("options must not be empty")
         if len({_normalize(option) for option in cleaned}) != len(cleaned):

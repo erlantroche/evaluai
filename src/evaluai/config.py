@@ -10,7 +10,7 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import find_dotenv, load_dotenv
 
 LLM_VARS = ("GEMINI_API_KEY", "GEMINI_MODEL_GENERATOR", "GEMINI_MODEL_VERIFIER")
 
@@ -43,7 +43,7 @@ def load_settings(*, require_llm: bool | None = None) -> Settings:
         require_llm: if True, fail when Gemini variables are missing. Defaults to
             `not DEMO_MODE`, so demo mode works without an API key.
     """
-    load_dotenv(override=False)
+    load_dotenv(find_dotenv(usecwd=True), override=False)
     env = {name: os.getenv(name, "").strip() for name in LLM_VARS}
     demo_mode = _as_bool(os.getenv("DEMO_MODE"))
     if require_llm is None:
