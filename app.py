@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -16,6 +17,21 @@ if str(SRC) not in sys.path:
 from evaluai.ui import common, nav  # noqa: E402
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+
+def secrets_to_env() -> None:
+    """Expose top-level Streamlit Secrets (Streamlit Cloud) as env vars for `config.py`.
+
+    Real environment variables win, so a local `.env` or the test setup is never overridden.
+    """
+    if not st.secrets.load_if_toml_exists():
+        return
+    for key, value in st.secrets.to_dict().items():
+        if key.isupper() and isinstance(value, str | bool | int | float):
+            os.environ.setdefault(key, str(value))
+
+
+secrets_to_env()
 
 st.set_page_config(
     page_title="EvaluAI · Tutor de matemáticas",

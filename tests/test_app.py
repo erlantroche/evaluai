@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -179,3 +180,17 @@ def test_unknown_token_is_dropped_and_switching_student_clears_it():
     assert_no_errors(at)
     assert "student" not in at.session_state
     assert "s" not in at.query_params
+
+
+def test_streamlit_secrets_become_env_vars_without_overriding_real_ones(monkeypatch):
+    monkeypatch.delenv("EVALUAI_TEST_SECRET", raising=False)
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT)
+    at.secrets["EVALUAI_TEST_SECRET"] = "from-secrets"
+    at.secrets["DEMO_MODE"] = "false"  # already set to "true" by the fixture: must win
+    at.secrets["lowercase_key"] = "ignored"
+    at.run()
+    assert_no_errors(at)
+    assert os.environ["EVALUAI_TEST_SECRET"] == "from-secrets"
+    assert os.environ["DEMO_MODE"] == "true"
+    assert "lowercase_key" not in os.environ
+    monkeypatch.delenv("EVALUAI_TEST_SECRET")
