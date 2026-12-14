@@ -22,13 +22,36 @@ from evaluai.agents.verifier import VerifierAgent
 from evaluai.config import Settings
 from evaluai.db import Database
 from evaluai.llm import GeminiClient, LLMClient, LLMError, LLMOutputError
-from evaluai.schemas import Topic, Verification, VerifiedQuestion
+from evaluai.schemas import Question, Topic, Verification, VerifiedQuestion, VerifierAnswer
 
 logger = logging.getLogger(__name__)
 
 DiscardReason = Literal["invalid_output", "ill_posed", "mismatch", "sympy_failed"]
 Step = Literal["generating", "verifying", "checking", "accepted", "discarded"]
 StepCallback = Callable[[Step, str], None]
+
+
+def judge(
+    question: Question,
+    answer: VerifierAnswer,
+    *,
+    on_check: Callable[[str], None] | None = None,
+) -> tuple[DiscardReason | Literal[""], str, math_check.MathCheckResult | None]:
+    """The acceptance gate: (reason, detail, sympy result). An empty reason means accepted.
+
+    Shared by generation and the red-team evaluation, so both apply exactly the same rule.
+    """
+    if not answer.well_posed:
+        return "ill_posed", answer.reasoning[:300], None
+    if answer.chosen_option != question.correct_option:
+        detail = f"generator={question.correct_option} verifier={answer.chosen_option}"
+        return "mismatch", detail, None
+    if on_check:
+        on_check(answer.answer_expression)
+    check = math_check.check(question, answer.answer_expression)
+    if check.status == "failed":
+        return "sympy_failed", check.detail, check
+    return "", "", check
 
 
 def _no_op(step: Step, detail: str) -> None:
@@ -145,30 +168,23 @@ class Orchestrator:
                 )
                 raise
             else:
-                if not answer.well_posed:
-                    reason, detail = "ill_posed", answer.reasoning[:300]
-                elif answer.chosen_option != question.correct_option:
-                    reason = "mismatch"
-                    detail = f"generator={question.correct_option} verifier={answer.chosen_option}"
-                else:
-                    notify("checking", answer.answer_expression)
-                    check = math_check.check(question, answer.answer_expression)
-                    if check.status == "failed":
-                        reason, detail = "sympy_failed", check.detail
-                    else:
-                        verified = VerifiedQuestion(
-                            question=question,
-                            subtopic=subtopic,
-                            generator_model=self.generator.model,
-                            verifier_model=self.verifier.model,
-                            math_check=check.status,
-                            verification=Verification(
-                                verifier_option=answer.chosen_option,
-                                verifier_reasoning=answer.reasoning,
-                                answer_expression=answer.answer_expression,
-                                math_detail=check.detail,
-                            ),
-                        )
+                reason, detail, check = judge(
+                    question, answer, on_check=lambda expr: notify("checking", expr)
+                )
+                if not reason:
+                    verified = VerifiedQuestion(
+                        question=question,
+                        subtopic=subtopic,
+                        generator_model=self.generator.model,
+                        verifier_model=self.verifier.model,
+                        math_check=check.status,
+                        verification=Verification(
+                            verifier_option=answer.chosen_option,
+                            verifier_reasoning=answer.reasoning,
+                            answer_expression=answer.answer_expression,
+                            math_detail=check.detail,
+                        ),
+                    )
 
             attempt = Attempt(
                 accepted=verified is not None,

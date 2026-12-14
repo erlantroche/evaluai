@@ -1,0 +1,86 @@
+"""Red-team evaluation: planted errors, the shared gate, and the saved report (fake LLM)."""
+
+from __future__ import annotations
+
+import random
+
+import pytest
+
+from evaluai.agents.verifier import VerifierAgent
+from evaluai.llm import LLMQuotaError
+from evaluai.redteam import RedTeamReport, load_report, plant_error, run
+from evaluai.schemas import VerifiedQuestion
+from tests.conftest import VER_MODEL, FakeLLM, make_answer, make_question
+
+
+def item(qid: int = 1, **overrides) -> VerifiedQuestion:
+    return VerifiedQuestion(id=qid, question=make_question(**overrides))
+
+
+@pytest.mark.parametrize(
+    ("stem", "expected"),
+    [
+        ("Si $2x + 3 = 11$, halla $x$.", {"2", "3", "11"}),
+        ("Un descuento del 15% sobre 360 soles.", {"15", "360"}),
+        ("Calcula 0.15 por 1,5 y luego x2 + log_2.", set()),  # decimals and words untouched
+        ("Halla $x^{2}$ si $x = 1$.", {"2"}),  # 1 is never changed
+    ],
+)
+def test_plant_error_changes_one_whole_integer(stem, expected):
+    question = make_question(stem=stem)
+    planted = plant_error(question, random.Random(0))
+    if not expected:
+        assert planted is None
+        return
+    broken, change = planted
+    old, new = change.split(" -> ")
+    assert old in expected and int(new) > int(old)
+    assert broken.stem != stem and broken.stem.count(new) >= 1
+    assert broken.options == question.options
+    assert broken.correct_option == question.correct_option
+
+
+def test_caught_when_verifier_disagrees_or_flags_ill_posed():
+    llm = FakeLLM([make_answer(chosen_option="C"), make_answer(well_posed=False)])
+    report = run([item(1), item(2)], VerifierAgent(llm, VER_MODEL))
+    assert report.total == 2 and report.caught == 2 and report.catch_rate == 1.0
+    assert report.by_reason == {"mismatch": 1, "ill_posed": 1}
+    # the Verifier saw the broken stem, never the key's solution
+    for case, request in zip(report.cases, llm.requests, strict=True):
+        assert case.stem in request["prompt"]
+        assert "Dividimos entre 2" not in request["prompt"]
+
+
+def test_missed_when_verifier_still_agrees_with_the_old_key():
+    llm = FakeLLM([make_answer()])  # picks B, expression 4 (matches option B)
+    report = run([item()], VerifierAgent(llm, VER_MODEL))
+    assert report.caught == 0 and report.cases[0].reason == ""
+    assert report.catch_rate == 0.0
+
+
+def test_questions_without_numbers_are_skipped_and_limit_respected():
+    llm = FakeLLM([make_answer(chosen_option="A")])
+    items = [item(1, stem="¿Cuál es la definición de seno?"), item(2), item(3)]
+    report = run(items, VerifierAgent(llm, VER_MODEL), limit=1)
+    assert report.skipped_no_number == 1 and report.total == 1
+
+
+def test_quota_stops_early_and_keeps_finished_cases():
+    llm = FakeLLM([make_answer(chosen_option="A"), LLMQuotaError("429")])
+    report = run([item(1), item(2), item(3)], VerifierAgent(llm, VER_MODEL))
+    assert report.total == 1 and report.stopped_early.startswith("quota")
+
+
+def test_report_roundtrip_and_bad_files(tmp_path):
+    llm = FakeLLM([make_answer(chosen_option="D")])
+    report = run([item()], VerifierAgent(llm, VER_MODEL))
+    path = tmp_path / "redteam.json"
+    path.write_text(report.to_json(), encoding="utf-8")
+    loaded = load_report(path)
+    assert isinstance(loaded, RedTeamReport)
+    assert loaded.caught == 1 and loaded.cases[0].verifier_option == "D"
+    assert loaded.verifier_model == VER_MODEL
+
+    assert load_report(tmp_path / "missing.json") is None
+    (tmp_path / "bad.json").write_text("{not json", encoding="utf-8")
+    assert load_report(tmp_path / "bad.json") is None

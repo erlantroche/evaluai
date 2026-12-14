@@ -2,6 +2,7 @@
 
 uv run evaluai generate -n 10       # generate verified questions
 uv run evaluai stats                # show all-time metrics
+uv run evaluai redteam              # plant errors, measure how many the Verifier catches
 """
 
 from __future__ import annotations
@@ -11,7 +12,9 @@ import logging
 import sys
 from pathlib import Path
 
+from evaluai import redteam
 from evaluai.agents.tutor import TutorAgent
+from evaluai.agents.verifier import VerifierAgent
 from evaluai.config import ConfigError, load_settings
 from evaluai.db import Database, Metrics
 from evaluai.llm import GeminiClient, LLMError, LLMQuotaError
@@ -126,6 +129,33 @@ def cmd_export_demo(args: argparse.Namespace) -> int:
     return _export(Database(settings.db_path), args.output)
 
 
+def cmd_redteam(args: argparse.Namespace) -> int:
+    """Plant one error per verified question and measure how many the gate rejects."""
+    settings = load_settings(require_llm=True)
+    db = Database(settings.db_path)
+    verifier = VerifierAgent(
+        GeminiClient(settings.gemini_api_key, max_attempts=7, max_wait=60),
+        settings.verifier_model,
+    )
+    print(f"Verifier: {settings.verifier_model}")
+
+    def show(case: redteam.Case) -> None:
+        verdict = f"CAUGHT ({case.reason})" if case.caught else "MISSED"
+        print(f"{verdict:<22} #{case.question_id:<3} {case.change:<12} | {case.stem[:70]}")
+
+    report = redteam.run(db.all_questions(), verifier, seed=args.seed, limit=args.n, on_case=show)
+    if report.stopped_early:
+        print(f"Stopped early: {report.stopped_early}")
+    print(
+        f"\ncaught {report.caught} of {report.total} planted errors ({report.catch_rate:.0%})"
+        f" | by reason: {report.by_reason} | skipped (no number): {report.skipped_no_number}"
+    )
+    if report.total:
+        Path(args.output).write_text(report.to_json(), encoding="utf-8")
+        print(f"Saved to {args.output}")
+    return 0 if report.total else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="evaluai", description="EvaluAI command line")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -146,6 +176,12 @@ def main(argv: list[str] | None = None) -> int:
     export = sub.add_parser("export-demo", help="export verified questions to the demo file")
     export.add_argument("--output", default=str(DEMO_PATH))
     export.set_defaults(func=cmd_export_demo)
+
+    red = sub.add_parser("redteam", help="plant errors in verified questions; measure catches")
+    red.add_argument("-n", type=int, default=None, help="max questions (default: all)")
+    red.add_argument("--seed", type=int, default=7)
+    red.add_argument("--output", default=str(redteam.REDTEAM_PATH))
+    red.set_defaults(func=cmd_redteam)
 
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")

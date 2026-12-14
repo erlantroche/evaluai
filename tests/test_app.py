@@ -194,3 +194,29 @@ def test_streamlit_secrets_become_env_vars_without_overriding_real_ones(monkeypa
     assert os.environ["DEMO_MODE"] == "true"
     assert "lowercase_key" not in os.environ
     monkeypatch.delenv("EVALUAI_TEST_SECRET")
+
+
+def test_how_it_works_shows_the_sabotage_test(monkeypatch, tmp_path):
+    from evaluai import redteam
+
+    case = redteam.Case(
+        question_id=1,
+        topic="algebra",
+        difficulty=1,
+        change="11 -> 13",
+        stem="Si $2x + 3 = 13$, halla $x$.",
+        key="B",
+        caught=True,
+        reason="mismatch",
+        verifier_option="C",
+        verifier_reasoning="2x = 10, x = 5.",
+    )
+    report = redteam.RedTeamReport(verifier_model="v", run_date="2026-12-14", cases=[case])
+    path = tmp_path / "redteam.json"
+    path.write_text(report.to_json(), encoding="utf-8")
+    monkeypatch.setattr(redteam, "REDTEAM_PATH", path)
+
+    at = open_page("how")
+    assert_no_errors(at)
+    assert any(s.value == "Prueba de sabotaje" for s in at.subheader)
+    assert any(m.label == "Errores detectados" and m.value == "1 de 1" for m in at.metric)

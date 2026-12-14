@@ -20,6 +20,7 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
+from evaluai import redteam
 from evaluai.agents.planner import (
     PlannerAgent,
     StudyPlan,
@@ -283,6 +284,10 @@ class EvaluAI:
 
     def metrics_from_snapshot(self) -> bool:
         return self.db.metrics().accepted == 0 and self._metrics_snapshot is not None
+
+    def redteam_report(self) -> redteam.RedTeamReport | None:
+        """Saved result of `evaluai redteam` (planted errors vs. the verification gate)."""
+        return redteam.load_report(redteam.REDTEAM_PATH)
 
     def question_count(self) -> int:
         return self.db.count_questions()

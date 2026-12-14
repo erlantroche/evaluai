@@ -127,3 +127,50 @@ def render() -> None:
         st.caption("Medido al generar el banco de preguntas de esta demo.")
     elif metrics.accepted == 0:
         st.caption("Aún no se generaron preguntas en este servidor.")
+
+    _redteam(service.redteam_report())
+
+
+def _redteam(report) -> None:
+    """Planted-error test: proof that the Verifier does not just approve everything."""
+    if report is None or not report.total:
+        return
+    st.subheader("Prueba de sabotaje")
+    st.markdown(
+        "Que casi ninguna pregunta se descarte, ¿significa que el Verificador aprueba todo? "
+        "Para comprobarlo, **saboteamos a propósito** preguntas ya verificadas: cambiamos un "
+        "número del enunciado y dejamos la respuesta anterior, que ahora es incorrecta. "
+        "El Verificador las resolvió sin saber que estaban saboteadas."
+    )
+    with st.container(horizontal=True):
+        st.metric(
+            "Errores detectados",
+            f"{report.caught} de {report.total}",
+            border=True,
+            help="Preguntas saboteadas que el control rechazó: nunca llegarían a un estudiante.",
+        )
+        st.metric("Tasa de detección", f"{report.catch_rate:.0%}", border=True)
+    if report.by_reason:
+        reasons = " · ".join(
+            f"{DISCARD_REASONS_ES.get(reason, reason)}: {count}"
+            for reason, count in sorted(report.by_reason.items(), key=lambda kv: -kv[1])
+        )
+        st.caption(f"Cómo se detectaron: {reasons}. Verificador: `{report.verifier_model}`.")
+
+    missed = [c for c in report.cases if not c.caught]
+    examples = [c for c in report.cases if c.caught][:3] + missed
+    with st.expander("Ver ejemplos de preguntas saboteadas", icon=":material/bug_report:"):
+        for case in examples:
+            verdict = "✅ Detectada" if case.caught else "⚠️ No detectada"
+            st.markdown(
+                f"**{verdict}** · cambiamos {case.change.replace('->', '→')} · "
+                f"respuesta guardada: {case.key}, el Verificador eligió: {case.verifier_option}"
+            )
+            st.markdown(f"> {case.stem}")
+            st.caption(case.verifier_reasoning)
+            st.divider()
+        if missed:
+            st.caption(
+                "Una pregunta «no detectada» puede no ser un fallo: a veces el número cambiado "
+                "no altera la respuesta (por ejemplo, un dato que no se usa)."
+            )
