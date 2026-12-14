@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 
 from evaluai import prompts
@@ -47,10 +48,18 @@ SUBTOPICS: dict[str, tuple[str, ...]] = {
 }
 
 
+# Any spelling of our data-block tags: case, spaces or attributes (</SYLLABUS >, <reference x>).
+_DATA_TAG = re.compile(r"<\s*/?\s*(?:syllabus|reference)\b[^>]*>", re.IGNORECASE)
+
+
 def sanitize_user_text(text: str, limit: int = MAX_USER_TEXT) -> str:
-    """Truncate student text and strip tags it could use to escape its data block."""
-    for tag in ("<syllabus>", "</syllabus>", "<reference>", "</reference>"):
-        text = text.replace(tag, "")
+    """Truncate student text and strip tags it could use to escape its data block.
+
+    Repeats until stable, so nested tricks like "</sylla</syllabus>bus>" cannot rebuild a tag.
+    """
+    previous = None
+    while previous != text:
+        previous, text = text, _DATA_TAG.sub("", text)
     return text.strip()[:limit]
 
 
