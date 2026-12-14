@@ -1,0 +1,12 @@
+[theme]
+base = "light"
+primaryColor = "#2563eb"
+baseRadius = "medium"
+
+[client]
+# Never show tracebacks to students; errors are logged on the server instead.
+showErrorDetails = "none"
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false

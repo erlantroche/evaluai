@@ -193,3 +193,46 @@ def test_demo_export_and_import_roundtrip(db, tmp_path):
 
 def test_missing_demo_file_is_ignored(demo, tmp_path):
     assert demo.load_demo(tmp_path / "nope.json") == 0
+
+
+def test_recommend_respects_chosen_topic(demo):
+    student = demo.create_student("Ana", EXAM)
+    assert demo.recommend(student, "geometry") == ("geometry", 1)
+    topic, level = demo.recommend(student)
+    assert level == 1
+
+
+def test_demo_metrics_snapshot_used_until_this_server_generates(db, tmp_path):
+    seed(db)
+    db.log_generation(
+        topic="algebra",
+        difficulty=1,
+        status="discarded",
+        reason="mismatch",
+        api_calls=2,
+        seconds=5.0,
+    )
+    db.log_generation(topic="algebra", difficulty=1, status="accepted", api_calls=3, seconds=10.0)
+    path = tmp_path / "demo.json"
+    export_demo(db, path)
+
+    fresh = Database()
+    service = EvaluAI(settings(demo=True), fresh)
+    service.load_demo(path)
+    assert service.metrics_from_snapshot()
+    assert service.metrics().discard_rate == 0.5
+    assert service.metrics().discard_reasons == {"mismatch": 1}
+
+    fresh.log_generation(topic="algebra", difficulty=1, status="accepted", api_calls=2, seconds=1.0)
+    assert not service.metrics_from_snapshot()
+    assert service.metrics().api_calls == 2
+
+
+def test_models_in_use_falls_back_to_question_bank(db):
+    service = EvaluAI(Settings("", "", "", True, Path(":memory:")), db)
+    assert service.models_in_use() == ("", "")
+    db.save_question(
+        VerifiedQuestion(question=make_question(), generator_model="g", verifier_model="v")
+    )
+    assert service.models_in_use() == ("g", "v")
+    assert EvaluAI(settings(demo=True), db).models_in_use() == (GEN_MODEL, VER_MODEL)

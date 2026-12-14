@@ -15,7 +15,7 @@ import logging
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
@@ -26,6 +26,7 @@ from evaluai.agents.planner import (
     assemble_plan,
     build_schedule,
     compute_mastery,
+    next_difficulty,
     recommend,
 )
 from evaluai.agents.tutor import TutorAgent, fallback_feedback
@@ -106,6 +107,7 @@ class EvaluAI:
         self._prefetch: dict[tuple[int, str, int], Future[GenerationResult]] = {}
         self._refilling: set[tuple[str, int]] = set()
         self._lock = threading.Lock()
+        self._metrics_snapshot: Metrics | None = None  # from the demo file
 
     @classmethod
     def from_env(cls) -> EvaluAI:
@@ -126,6 +128,8 @@ class EvaluAI:
         if not path.exists():
             return 0
         data = json.loads(path.read_text(encoding="utf-8"))
+        if snapshot := data.get("generation_metrics"):
+            self._metrics_snapshot = Metrics(**snapshot)
         added = 0
         for entry in data.get("questions", []):
             item = VerifiedQuestion.model_validate(entry["item"])
@@ -154,8 +158,12 @@ class EvaluAI:
         return self.db.get_student(student_id)
 
     # --- practice --------------------------------------------------------
-    def recommend(self, student: Student) -> tuple[Topic, int]:
-        return recommend(self.db.answer_history(student.id))
+    def recommend(self, student: Student, topic: Topic | None = None) -> tuple[Topic, int]:
+        """Topic and adaptive difficulty. With no topic, the weakest one is chosen."""
+        history = self.db.answer_history(student.id)
+        if topic is None:
+            return recommend(history)
+        return topic, next_difficulty(history, topic)
 
     def next_question(
         self,
@@ -258,10 +266,26 @@ class EvaluAI:
         return assemble_plan(student, mastery, schedule, today, text)
 
     def metrics(self) -> Metrics:
-        return self.db.metrics()
+        """Generation metrics from this database, or the demo snapshot if none were logged."""
+        measured = self.db.metrics()
+        if measured.accepted == 0 and self._metrics_snapshot is not None:
+            return self._metrics_snapshot
+        return measured
+
+    def metrics_from_snapshot(self) -> bool:
+        return self.db.metrics().accepted == 0 and self._metrics_snapshot is not None
 
     def question_count(self) -> int:
         return self.db.count_questions()
+
+    def models_in_use(self) -> tuple[str, str]:
+        """Generator and Verifier model names: configured ones, else the question bank's."""
+        if self.settings.generator_model and self.settings.verifier_model:
+            return self.settings.generator_model, self.settings.verifier_model
+        for item in self.db.all_questions():
+            if item.generator_model and item.verifier_model:
+                return item.generator_model, item.verifier_model
+        return "", ""
 
     # --- internals -------------------------------------------------------
     def _generate(
@@ -360,6 +384,10 @@ def export_demo(db: Database, path: Path = DEMO_PATH) -> int:
             }
         )
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = {"version": 1, "questions": entries}
+    payload = {
+        "version": 1,
+        "generation_metrics": asdict(db.metrics()),
+        "questions": entries,
+    }
     path.write_text(json.dumps(payload, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return len(entries)

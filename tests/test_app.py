@@ -1,0 +1,154 @@
+"""End-to-end UI tests with Streamlit's AppTest: demo mode, temporary DB, no API calls."""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from evaluai.schemas import LETTERS
+from evaluai.ui import common
+
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
+TIMEOUT = 30
+
+
+@pytest.fixture(autouse=True)
+def demo_env(monkeypatch, tmp_path):
+    monkeypatch.setenv("DEMO_MODE", "true")
+    for name in ("GEMINI_API_KEY", "GEMINI_MODEL_GENERATOR", "GEMINI_MODEL_VERIFIER"):
+        monkeypatch.setenv(name, "")  # set (empty) so a local .env cannot fill them in
+    monkeypatch.setenv("EVALUAI_DB_PATH", str(tmp_path / "test.db"))
+    common.get_service.clear()
+    yield
+    common.get_service.clear()
+
+
+def _page(name: str) -> None:
+    """AppTest script that renders one page directly (AppTest cannot switch to it)."""
+    import streamlit as st
+
+    from evaluai.ui import home, how, nav, practice, progress
+
+    st.navigation(nav.build(), position="hidden")
+    {"home": home, "practice": practice, "progress": progress, "how": how}[name].render()
+
+
+def open_page(name: str, student=None) -> AppTest:
+    at = AppTest.from_function(_page, args=(name,), default_timeout=TIMEOUT)
+    if student is not None:
+        at.session_state["student"] = student
+    return at.run()
+
+
+def new_student():
+    return common.get_service().create_student("Ana", date.today() + timedelta(days=10))
+
+
+def assert_no_errors(at: AppTest) -> None:
+    assert not at.exception, at.exception
+
+
+def sign_up(name: str = "Ana") -> AppTest:
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT).run()
+    at.text_input[0].input(name)
+    at.get("form_submit_button")[0].click().run()
+    return at
+
+
+def answer(at: AppTest, correct: bool) -> AppTest:
+    question = at.session_state["served"].item.question
+    letter = question.correct_option
+    if not correct:
+        letter = next(x for x in LETTERS if x != letter)
+    at.radio[0].set_value(letter)
+    at.get("form_submit_button")[0].click().run()
+    return at
+
+
+def test_signup_opens_practice_with_a_verified_question():
+    at = sign_up()
+    assert_no_errors(at)
+    assert at.title[0].value == "Práctica"
+    assert at.session_state["student"].name == "Ana"
+    assert any("Verificada por 2 IAs" in m.value for m in at.markdown)
+    assert at.radio[0].options and len(at.radio[0].options) == 4
+
+
+def test_signup_requires_a_name():
+    at = sign_up("   ")
+    assert_no_errors(at)
+    assert at.title[0].value == "EvaluAI"
+    assert "nombre" in at.error[0].value
+
+
+def test_wrong_answer_shows_tutor_explanation_and_similar_question():
+    at = answer(sign_up(), correct=False)
+    assert_no_errors(at)
+    assert "La respuesta correcta es" in at.error[0].value
+    assert any("Tutor te explica" in h.value for h in at.subheader)
+    first = at.session_state["served"].item
+
+    next(b for b in at.button if b.label == "Otra similar").click().run()
+    assert_no_errors(at)
+    second = at.session_state["served"].item
+    assert second.id != first.id
+    assert second.question.topic == first.question.topic
+    assert at.session_state["outcome"] is None
+
+
+def test_correct_answer_updates_score():
+    at = answer(sign_up(), correct=True)
+    assert_no_errors(at)
+    assert at.success[0].value.startswith("¡Correcto!")
+    assert at.session_state["score"] == (1, 1)
+    next(b for b in at.button if b.label == "Siguiente pregunta").click().run()
+    assert_no_errors(at)
+    assert at.session_state["outcome"] is None
+
+
+def test_answer_without_choice_asks_to_choose():
+    at = sign_up()
+    at.get("form_submit_button")[0].click().run()
+    assert_no_errors(at)
+    assert "Elige una opción" in at.warning[0].value
+
+
+def test_practice_without_student_points_to_home():
+    at = open_page("practice")
+    assert_no_errors(at)
+    assert at.info
+
+
+def test_progress_shows_mastery_and_plan():
+    service = common.get_service()
+    student = new_student()
+    item = service.db.all_questions()[0]
+    service.answer(student, item, item.question.correct_option)
+
+    at = open_page("progress", student)
+    assert_no_errors(at)
+    assert at.metric[0].value == "1"
+    assert at.get("plotly_chart")
+
+    next(b for b in at.button if b.label == "Crear mi plan").click().run()
+    assert_no_errors(at)
+    answered, plan = at.session_state["plan"]
+    assert answered == 1 and plan.days and not plan.written_by_ai
+
+
+def test_progress_without_answers_invites_to_practice():
+    at = open_page("progress", new_student())
+    assert_no_errors(at)
+    assert not at.get("plotly_chart")
+    assert any("Responde algunas preguntas" in i.value for i in at.info)
+
+
+def test_how_it_works_page_renders_metrics():
+    at = open_page("how")
+    assert_no_errors(at)
+    labels = [m.label for m in at.metric]
+    assert "Descartadas por verificación" in labels
+    assert "Preguntas en el banco" in labels

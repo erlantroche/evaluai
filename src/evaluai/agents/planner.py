@@ -79,22 +79,24 @@ def compute_mastery(history: list[AnswerRecord]) -> list[TopicMastery]:
     return result
 
 
-def recommend(history: list[AnswerRecord]) -> tuple[Topic, int]:
-    """Next topic and difficulty: untried topics first, then the weakest.
-
-    Difficulty adapts: two correct in a row goes up, a wrong answer goes down.
-    """
-    mastery = compute_mastery(history)
-    target = min(mastery, key=lambda m: (m.attempts > 0, m.mastery)).topic
-    recent = [a for a in history if a.topic == target][-2:]
+def next_difficulty(history: list[AnswerRecord], topic: Topic) -> int:
+    """Adaptive difficulty: two correct in a row goes up, a wrong answer goes down."""
+    recent = [a for a in history if a.topic == topic][-2:]
     if not recent:
-        return target, 1
+        return 1
     level = recent[-1].difficulty
     if not recent[-1].correct:
         level -= 1
     elif len(recent) == 2 and all(a.correct for a in recent):
         level += 1
-    return target, min(max(level, 1), 3)
+    return min(max(level, 1), 3)
+
+
+def recommend(history: list[AnswerRecord]) -> tuple[Topic, int]:
+    """Next topic and difficulty: untried topics first, then the weakest."""
+    mastery = compute_mastery(history)
+    target = min(mastery, key=lambda m: (m.attempts > 0, m.mastery)).topic
+    return target, next_difficulty(history, target)
 
 
 def build_schedule(

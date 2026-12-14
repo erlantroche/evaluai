@@ -12,6 +12,7 @@ from evaluai.agents.planner import (
     assemble_plan,
     build_schedule,
     compute_mastery,
+    next_difficulty,
     recommend,
 )
 from evaluai.agents.tutor import TutorAgent, fallback_feedback
@@ -89,6 +90,13 @@ def test_recommend_difficulty_stays_within_1_and_3():
     ceiling = strong + [ans("algebra", 3, correct=False)] * 3 + [ans("algebra", 3)] * 2
     assert recommend(floor) == ("algebra", 1)
     assert recommend(ceiling) == ("algebra", 3)
+
+
+def test_next_difficulty_for_a_chosen_topic():
+    history = [ans("geometry", 2), ans("geometry", 2), ans("algebra", 3, correct=False)]
+    assert next_difficulty(history, "geometry") == 3
+    assert next_difficulty(history, "algebra") == 2
+    assert next_difficulty(history, "trigonometry") == 1
 
 
 # --- schedule ------------------------------------------------------------
