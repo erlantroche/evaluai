@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import threading
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
@@ -40,6 +41,8 @@ from evaluai.schemas import (
     TutorFeedback,
     VerifiedQuestion,
 )
+
+TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{16,64}")
 
 logger = logging.getLogger(__name__)
 
@@ -156,6 +159,12 @@ class EvaluAI:
 
     def get_student(self, student_id: int) -> Student | None:
         return self.db.get_student(student_id)
+
+    def student_by_token(self, token: str) -> Student | None:
+        """Look a student up by the random token kept in their URL (?s=...)."""
+        if not TOKEN_RE.fullmatch(token or ""):
+            return None
+        return self.db.get_student_by_token(token)
 
     # --- practice --------------------------------------------------------
     def recommend(self, student: Student, topic: Topic | None = None) -> tuple[Topic, int]:

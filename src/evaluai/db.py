@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import secrets
 import sqlite3
 import threading
 from collections.abc import Iterable
@@ -87,6 +88,7 @@ CREATE TABLE IF NOT EXISTS tutor_feedback (
 MIGRATIONS = (
     ("questions", "subtopic", "TEXT NOT NULL DEFAULT ''"),
     ("questions", "verification", "TEXT NOT NULL DEFAULT '{}'"),
+    ("students", "token", "TEXT NOT NULL DEFAULT ''"),
 )
 
 
@@ -230,18 +232,29 @@ class Database:
 
     # --- students and answers -------------------------------------------
     def create_student(self, student: Student) -> Student:
+        token = student.token or secrets.token_urlsafe(16)
         cur = self._write(
-            "INSERT INTO students (name, target, exam_date, syllabus) VALUES (?, ?, ?, ?)",
-            (student.name, student.target, student.exam_date.isoformat(), student.syllabus),
+            "INSERT INTO students (name, target, exam_date, syllabus, token)"
+            " VALUES (?, ?, ?, ?, ?)",
+            (student.name, student.target, student.exam_date.isoformat(), student.syllabus, token),
         )
-        return student.model_copy(update={"id": int(cur.lastrowid)})
+        return student.model_copy(update={"id": int(cur.lastrowid), "token": token})
 
     def get_student(self, student_id: int) -> Student | None:
-        row = self._one("SELECT * FROM students WHERE id = ?", (student_id,))
+        return self._student(self._one("SELECT * FROM students WHERE id = ?", (student_id,)))
+
+    def get_student_by_token(self, token: str) -> Student | None:
+        if not token:
+            return None
+        return self._student(self._one("SELECT * FROM students WHERE token = ?", (token,)))
+
+    @staticmethod
+    def _student(row: sqlite3.Row | None) -> Student | None:
         if not row:
             return None
         return Student(
             id=row["id"],
+            token=row["token"],
             name=row["name"],
             target=row["target"],
             exam_date=date.fromisoformat(row["exam_date"]),

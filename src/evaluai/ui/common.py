@@ -32,8 +32,30 @@ def get_service() -> EvaluAI:
 
 
 # --- session ---------------------------------------------------------------
+STUDENT_PARAM = "s"
+
+
 def current_student() -> Student | None:
     return st.session_state.get("student")
+
+
+def sync_student_url(service: EvaluAI) -> None:
+    """Keep the student across page reloads with their random token in the URL (?s=...).
+
+    Runs on every rerun because Streamlit drops unbound query params on page switches.
+    The token is random (not the numeric id), so other students' progress can't be guessed.
+    """
+    params = st.query_params
+    token = params.get(STUDENT_PARAM)
+    if current_student() is None and token:
+        student = service.student_by_token(token)
+        if student is None:
+            del params[STUDENT_PARAM]
+        else:
+            st.session_state["student"] = student
+    student = current_student()
+    if student is not None and student.token and token != student.token:
+        params[STUDENT_PARAM] = student.token
 
 
 def reset_practice() -> None:
@@ -49,6 +71,7 @@ def set_student(student: Student) -> None:
 def logout() -> None:
     reset_practice()
     st.session_state.pop("student", None)
+    st.query_params.pop(STUDENT_PARAM, None)
 
 
 def days_left(student: Student, today: date | None = None) -> int:

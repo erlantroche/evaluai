@@ -152,3 +152,30 @@ def test_how_it_works_page_renders_metrics():
     labels = [m.label for m in at.metric]
     assert "Descartadas por verificación" in labels
     assert "Preguntas en el banco" in labels
+
+
+def test_reload_keeps_the_student_through_the_url_token():
+    at = sign_up()
+    token = at.query_params["s"]
+    assert token == at.session_state["student"].token
+
+    reloaded = AppTest.from_file(APP, default_timeout=TIMEOUT)
+    reloaded.query_params["s"] = token
+    reloaded.run()
+    assert_no_errors(reloaded)
+    assert reloaded.session_state["student"].name == "Ana"
+
+
+def test_unknown_token_is_dropped_and_switching_student_clears_it():
+    at = AppTest.from_file(APP, default_timeout=TIMEOUT)
+    at.query_params["s"] = "not-a-real-token-123"
+    at.run()
+    assert_no_errors(at)
+    assert "student" not in at.session_state
+    assert "s" not in at.query_params
+
+    at = sign_up()
+    next(b for b in at.sidebar.button if b.label == "Cambiar de estudiante").click().run()
+    assert_no_errors(at)
+    assert "student" not in at.session_state
+    assert "s" not in at.query_params

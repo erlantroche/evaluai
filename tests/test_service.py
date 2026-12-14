@@ -236,3 +236,17 @@ def test_models_in_use_falls_back_to_question_bank(db):
     )
     assert service.models_in_use() == ("g", "v")
     assert EvaluAI(settings(demo=True), db).models_in_use() == (GEN_MODEL, VER_MODEL)
+
+
+def test_students_get_a_random_token_to_survive_reloads(demo):
+    ana = demo.create_student("Ana", EXAM)
+    beto = demo.create_student("Beto", EXAM)
+    assert len(ana.token) >= 16 and ana.token != beto.token
+    assert str(ana.id) not in (ana.token, beto.token)
+    assert demo.student_by_token(ana.token) == ana
+
+
+@pytest.mark.parametrize("token", ["", "1", "x" * 200, "' OR 1=1 --", "abc def ghi jkl mno"])
+def test_bad_tokens_find_nobody(demo, token):
+    demo.create_student("Ana", EXAM)
+    assert demo.student_by_token(token) is None

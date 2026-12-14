@@ -33,6 +33,7 @@ except Exception:
     )
     st.stop()
 
+common.sync_student_url(service)
 page = st.navigation(nav.build(), position="top")
 common.sidebar(service)
 page.run()

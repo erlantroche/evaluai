@@ -42,7 +42,11 @@ def render() -> None:
         )
         st.page_link(nav.page("practice"), label="Ir a practicar", icon=":material/edit_note:")
     else:
-        st.caption("Calculado con tus respuestas más recientes; las preguntas difíciles pesan más.")
+        st.caption(
+            "Calculado con tus respuestas más recientes; las preguntas difíciles pesan más. "
+            "Cada tema parte de un valor neutro y se ajusta con cada respuesta, así una sola "
+            "pregunta no te deja en 0 % ni en 100 %."
+        )
         st.plotly_chart(charts.mastery_figure(mastery), config={"displayModeBar": False})
         _errors_summary(mastery)
         with st.expander("Ver como tabla", icon=":material/table:"):

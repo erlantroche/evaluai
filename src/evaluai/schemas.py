@@ -146,6 +146,7 @@ class TutorFeedback(BaseModel):
 
 class Student(BaseModel):
     id: int | None = None
+    token: str = ""  # random, unguessable; keeps the student across page reloads
     name: str
     target: str = ""
     exam_date: date
