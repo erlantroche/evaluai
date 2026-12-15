@@ -5,8 +5,12 @@ from __future__ import annotations
 import pytest
 
 from evaluai import cli
+from evaluai.db import Database
+from evaluai.llm import LLMError, LLMQuotaError
 from evaluai.orchestrator import Orchestrator
+from evaluai.schemas import VerifiedQuestion
 from tests.conftest import GEN_MODEL, VER_MODEL, FakeLLM, make_answer, make_question
+from tests.test_planner_tutor import feedback
 
 
 @pytest.fixture
@@ -50,3 +54,26 @@ def test_stats_works_without_api_key(env, monkeypatch, capsys):
     monkeypatch.delenv("GEMINI_API_KEY")
     assert cli.main(["stats"]) == 0
     assert "discard rate: 0%" in capsys.readouterr().out
+
+
+def test_prepare_demo_is_resumable(env, monkeypatch, capsys, tmp_path):
+    db = Database(tmp_path / "test.db")
+    qid = db.save_question(VerifiedQuestion(question=make_question()))  # correct option: B
+    output = str(tmp_path / "demo.json")
+    command = ["prepare-demo", "--workers", "1", "--output", output]
+
+    def use(responses):
+        llm = FakeLLM(responses)
+        monkeypatch.setattr(cli, "GeminiClient", lambda *a, **k: llm)
+        return llm
+
+    use([feedback(), LLMError("503"), LLMQuotaError("429")])
+    assert cli.main(command) == 0
+    assert set(db.all_feedback(qid)) == {"A"}
+    assert "1 of 3 explanations generated; run again" in capsys.readouterr().out
+
+    llm = use([feedback(), feedback()])
+    assert cli.main(command) == 0
+    assert len(llm.requests) == 2  # only the missing ones
+    assert set(db.all_feedback(qid)) == {"A", "C", "D"}
+    db.close()

@@ -10,6 +10,8 @@ from __future__ import annotations
 import argparse
 import logging
 import sys
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from evaluai import redteam
@@ -19,7 +21,7 @@ from evaluai.config import ConfigError, load_settings
 from evaluai.db import Database, Metrics
 from evaluai.llm import GeminiClient, LLMError, LLMQuotaError
 from evaluai.orchestrator import Orchestrator
-from evaluai.schemas import LETTERS, TOPICS
+from evaluai.schemas import LETTERS, TOPICS, VerifiedQuestion
 from evaluai.service import DEMO_PATH, export_demo
 
 MAX_ERRORS_IN_ROW = 3
@@ -101,22 +103,39 @@ def cmd_prepare_demo(args: argparse.Namespace) -> int:
         GeminiClient(settings.gemini_api_key, max_attempts=7, max_wait=60),
         settings.generator_model,
     )
-    questions = db.all_questions()
-    done = 0
-    for item in questions:
+    pending = []
+    for item in db.all_questions():
         cached = db.all_feedback(item.id)
-        for letter in LETTERS:
-            if letter == item.question.correct_option or letter in cached:
-                continue
-            try:
-                db.save_feedback(item.id, letter, tutor.explain(item.question, letter))
-                done += 1
-            except LLMQuotaError:
-                print("Quota reached; run again later to finish. Exporting what we have.")
-                return _export(db, args.output)
-            except LLMError as exc:
-                print(f"skip #{item.id} {letter}: {exc}")
-        print(f"#{item.id} ready ({done} explanations generated so far)")
+        pending += [
+            (item, letter)
+            for letter in LETTERS
+            if letter != item.question.correct_option and letter not in cached
+        ]
+    print(f"{len(pending)} explanations to generate")
+    out_of_quota = threading.Event()
+
+    def explain(item: VerifiedQuestion, letter: str) -> bool:
+        if out_of_quota.is_set():
+            return False
+        try:
+            db.save_feedback(item.id, letter, tutor.explain(item.question, letter))
+        except LLMQuotaError:
+            out_of_quota.set()
+            return False
+        except LLMError as exc:
+            print(f"skip #{item.id} {letter}: {exc}")
+            return False
+        print(f"#{item.id} {letter} ready")
+        return True
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        done = sum(pool.map(lambda task: explain(*task), pending))
+    if out_of_quota.is_set():
+        print("Quota reached.")
+    print(
+        f"{done} of {len(pending)} explanations generated"
+        + ("; run again to finish" if done < len(pending) else "")
+    )
     return _export(db, args.output)
 
 
@@ -185,6 +204,7 @@ def main(argv: list[str] | None = None) -> int:
 
     prep = sub.add_parser("prepare-demo", help="cache Tutor feedback and export demo data")
     prep.add_argument("--output", default=str(DEMO_PATH))
+    prep.add_argument("--workers", type=int, default=4, help="parallel requests (default 4)")
     prep.set_defaults(func=cmd_prepare_demo)
 
     export = sub.add_parser("export-demo", help="export verified questions to the demo file")
