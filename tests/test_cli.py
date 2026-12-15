@@ -83,3 +83,30 @@ def test_prepare_demo_is_resumable(env, monkeypatch, capsys, tmp_path):
     assert saved["A"].diagnosis == "Sumaste en vez de restar."  # rewritten
     assert saved["C"].diagnosis == feedback().diagnosis  # API failed: the old one stays
     db.close()
+
+
+def test_redteam_compare_never_overwrites_the_main_report(env, monkeypatch, tmp_path):
+    from evaluai import redteam
+
+    db = Database(tmp_path / "test.db")
+    db.save_question(VerifiedQuestion(question=make_question()))
+    main = tmp_path / "redteam.json"
+    main.write_text("main report", encoding="utf-8")
+    monkeypatch.setattr(redteam, "REDTEAM_PATH", main)
+    monkeypatch.setattr(redteam, "COMPARE_DIR", tmp_path / "cmp")
+    monkeypatch.setattr(cli, "GeminiClient", lambda *a, **k: FakeLLM([make_answer()]))
+
+    assert cli.main(["redteam", "--compare"]) == 0
+    assert main.read_text(encoding="utf-8") == "main report"
+    assert redteam.load_report(tmp_path / "cmp" / f"{VER_MODEL}.json").total == 1
+
+
+def test_redteam_refuses_to_replace_another_models_report(env, tmp_path, capsys):
+    from evaluai import redteam
+
+    path = tmp_path / "redteam.json"
+    saved = redteam.RedTeamReport(verifier_model="other", run_date="2026-12-15").to_json()
+    path.write_text(saved, encoding="utf-8")
+    assert cli.main(["redteam", "--output", str(path)]) == 1
+    assert "--compare" in capsys.readouterr().err
+    assert path.read_text(encoding="utf-8") == saved

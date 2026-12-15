@@ -25,6 +25,7 @@ from evaluai.schemas import Question, VerifiedQuestion
 
 MAX_ERRORS_IN_ROW = 3
 REDTEAM_PATH = Path(__file__).resolve().parents[2] / "data" / "redteam.json"
+COMPARE_DIR = REDTEAM_PATH.parent / "redteam_compare"  # same test, other Verifier models
 
 # Whole integers: not part of a word (x2, log_2) or of a decimal / thousands number (0.15, 1,5).
 INTEGER = re.compile(r"(?<![\w.,])\d+(?!\d|[.,]\d)")
@@ -83,6 +84,16 @@ class RedTeamReport:
         return cls(**data)
 
 
+@dataclass
+class ModelScore:
+    """How one Verifier model did on a fixed set of sabotaged questions."""
+
+    model: str
+    caught: int
+    total: int
+    missed: list[Case] = field(default_factory=list)
+
+
 def plant_error(question: Question, rng: random.Random) -> tuple[Question, str] | None:
     """Change one integer (>= 2) in the stem, keeping options and key. None if there is none."""
     candidates = [m for m in INTEGER.finditer(question.stem) if int(m.group()) >= 2]
@@ -95,6 +106,18 @@ def plant_error(question: Question, rng: random.Random) -> tuple[Question, str] 
     return question.model_copy(update={"stem": stem}), f"{old} -> {new}"
 
 
+def _same_error(item: VerifiedQuestion, case: Case | None) -> tuple[Question, str] | None:
+    """The error already planted in this question by an earlier run, if there is one."""
+    question = item.question
+    if case is None or (case.topic, case.difficulty, case.key) != (
+        question.topic,
+        question.difficulty,
+        question.correct_option,
+    ):
+        return None  # ids come from another database: not the same question
+    return question.model_copy(update={"stem": case.stem}), case.change
+
+
 def run(
     items: list[VerifiedQuestion],
     verifier: VerifierAgent,
@@ -102,6 +125,7 @@ def run(
     seed: int = 7,
     limit: int | None = None,
     resume: RedTeamReport | None = None,
+    reference: RedTeamReport | None = None,
     on_case: Callable[[Case, RedTeamReport], None] | None = None,
 ) -> RedTeamReport:
     """Plant one error per question and let the Verifier + gate judge it.
@@ -109,6 +133,8 @@ def run(
     An overloaded API only skips that case; quota, or several errors in a row, stops the
     run. Pass the saved report as `resume` to continue: answered cases are never asked
     again, and each question always gets the same planted error, so results can't be re-rolled.
+    Pass another model's report as `reference` to reuse its exact planted errors, so every
+    model sits the same exam even if a question was reworded in the bank since then.
     """
     report = RedTeamReport(
         verifier_model=verifier.model, run_date=date.today().isoformat(), seed=seed
@@ -116,11 +142,14 @@ def run(
     if resume and (resume.verifier_model, resume.seed) == (verifier.model, seed):
         report.cases = list(resume.cases)
     done = {case.stem for case in report.cases}
+    fixed = {case.question_id: case for case in (reference or report).cases}
     errors_in_row = 0
     for item in items:
         if limit is not None and report.total >= limit:
             break
-        planted = plant_error(item.question, random.Random(f"{seed}:{item.question.stem}"))
+        planted = _same_error(item, fixed.get(item.id or 0)) or plant_error(
+            item.question, random.Random(f"{seed}:{item.question.stem}")
+        )
         if planted is None:
             report.skipped_no_number += 1
             continue
@@ -166,3 +195,31 @@ def load_report(path: Path = REDTEAM_PATH) -> RedTeamReport | None:
         return RedTeamReport.from_json(path.read_text(encoding="utf-8"))
     except (ValueError, TypeError, KeyError):
         return None
+
+
+def compare_path(model: str, directory: Path | None = None) -> Path:
+    """One file per model, so testing another Verifier never overwrites the main report."""
+    return (directory or COMPARE_DIR) / f"{re.sub(r'[^A-Za-z0-9._-]+', '_', model)}.json"
+
+
+def compare(main: RedTeamReport, others: list[RedTeamReport]) -> list[ModelScore]:
+    """Score every model on exactly the questions the main Verifier answered, best first.
+
+    A model that has not answered all of them is left out: a partial score isn't comparable.
+    """
+    stems = {case.stem for case in main.cases}
+    scores = []
+    for report in [main, *others]:
+        cases = [case for case in report.cases if case.stem in stems]
+        if len(cases) == len(stems) and stems:
+            missed = [case for case in cases if not case.caught]
+            scores.append(
+                ModelScore(report.verifier_model, len(cases) - len(missed), len(cases), missed)
+            )
+    return sorted(scores, key=lambda score: -score.caught)  # stable: the main model wins ties
+
+
+def load_comparison(main: RedTeamReport, directory: Path | None = None) -> list[ModelScore]:
+    reports = [load_report(path) for path in sorted((directory or COMPARE_DIR).glob("*.json"))]
+    others = [r for r in reports if r and r.verifier_model != main.verifier_model]
+    return compare(main, others)

@@ -6,7 +6,7 @@ GenHacks 2026 asks participants to disclose every AI tool used. EvaluAI uses AI 
 
 | Tool | Used for | Notes |
 |---|---|---|
-| **Google Gemini API** (free tier, `google-genai` SDK) | All four agents: Generator, Verifier, Tutor, Planner | Two **different** Gemini models are configured through environment variables (`GEMINI_MODEL_GENERATOR`, `GEMINI_MODEL_VERIFIER`). The demo bank was generated with `gemini-3.5-flash` / `gemini-3.8-flash` as Generator and `gemini-4-hydrogen` as Verifier; its Tutor explanations were written by `gemini-3.5-flash`, `gemini-3.5-flash-lite` and `gemini-3.8-flash`. |
+| **Google Gemini API** (free tier, `google-genai` SDK) | All four agents: Generator, Verifier, Tutor, Planner | Two **different** Gemini models are configured through environment variables (`GEMINI_MODEL_GENERATOR`, `GEMINI_MODEL_VERIFIER`). The demo bank was generated with `gemini-3.5-flash` / `gemini-3.8-flash` as Generator and `gemini-4-hydrogen` as Verifier; its Tutor explanations were written by `gemini-3.5-flash`, `gemini-3.5-flash-lite` and `gemini-3.8-flash`. The sabotage test also ran on `gemini-3.5-flash-lite`, `gemini-3.1-flash-lite` and Gemma 4 (`gemma-4-31b-it`) to compare them as Verifiers. |
 | **SymPy** (not AI) | Exact check of numeric answers | Deterministic computer algebra, used as a non-AI safety net. |
 
 What the AI does **not** decide:

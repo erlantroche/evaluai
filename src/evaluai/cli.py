@@ -161,8 +161,16 @@ def cmd_redteam(args: argparse.Namespace) -> int:
     )
     print(f"Verifier: {settings.verifier_model}")
 
-    output = Path(args.output)
+    output = redteam.compare_path(settings.verifier_model) if args.compare else Path(args.output)
+    output.parent.mkdir(parents=True, exist_ok=True)
     previous = None if args.fresh else redteam.load_report(output)
+    if previous and previous.verifier_model != settings.verifier_model:
+        print(
+            f"{output} holds the results of {previous.verifier_model}. Use --compare to test "
+            "another model, or --fresh to replace them.",
+            file=sys.stderr,
+        )
+        return 1
 
     def save_and_show(case: redteam.Case, so_far: redteam.RedTeamReport) -> None:
         output.write_text(so_far.to_json(), encoding="utf-8")
@@ -175,6 +183,7 @@ def cmd_redteam(args: argparse.Namespace) -> int:
         seed=args.seed,
         limit=args.n,
         resume=previous,
+        reference=redteam.load_report(redteam.REDTEAM_PATH) if args.compare else None,
         on_case=save_and_show,
     )
     if report.stopped_early:
@@ -223,6 +232,11 @@ def main(argv: list[str] | None = None) -> int:
     red.add_argument("-n", type=int, default=None, help="max questions (default: all)")
     red.add_argument("--seed", type=int, default=7)
     red.add_argument("--output", default=str(redteam.REDTEAM_PATH))
+    red.add_argument(
+        "--compare",
+        action="store_true",
+        help="score another Verifier model: save to data/redteam_compare/<model>.json",
+    )
     red.add_argument("--fresh", action="store_true", help="ignore the saved report and start over")
     red.set_defaults(func=cmd_redteam)
 

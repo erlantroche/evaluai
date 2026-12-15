@@ -37,7 +37,7 @@ EvaluAI is a multi-agent system where **the agents never decide what reaches a s
 - **Orchestrator and service layer** (deterministic Python): retries with exponential backoff on rate limits (tenacity), logs every attempt for metrics, keeps a SQLite cache of verified questions, serves cached questions instantly and generates new ones in the background.
 - **Streamlit** UI in Spanish with four screens, Plotly charts, live "agents at work" status while a question is generated, and no tracebacks on screen.
 - **Demo mode** with a pre-generated, verified bank and pre-computed Tutor explanations, so the demo never depends on API quota.
-- **Tests:** about 200 pytest tests run against a **fake LLM** (no network, no quota), including end-to-end tests of every screen with Streamlit's `AppTest`.
+- **Tests:** over 200 pytest tests run against a **fake LLM** (no network, no quota), including end-to-end tests of every screen with Streamlit's `AppTest`.
 
 **Security,** because the category includes it and the users are teenagers:
 
@@ -48,7 +48,7 @@ EvaluAI is a multi-agent system where **the agents never decide what reaches a s
 
 ## Challenges we ran into
 
-- **Proving the Verifier works.** Our first runs had a 0% discard rate: every generated question passed. That is good news, but it also means the discard rate alone can't prove the Verifier is doing anything. So we built a **sabotage (red-team) test**: take verified questions, change one number in the stem but keep the old answer key, and send them through the exact production gate. The blind Verifier caught **17 of 17**. It is a small sample, limited by the free-tier quota, but the test is reproducible and resumable.
+- **Proving the Verifier works.** Our first runs had a 0% discard rate: every generated question passed. That is good news, but it also means the discard rate alone can't prove the Verifier is doing anything. So we built a **sabotage (red-team) test**: take verified questions, change one number in the stem but keep the old answer key, and send them through the exact production gate. The blind Verifier caught **17 of 17**. It is a small sample, limited by the free-tier quota, but the test is reproducible and resumable. It also tells models apart: on the same 17 questions, two smaller Gemini models caught only 15 and 14. One of them "fixed" the broken equation in its head (*"maybe the equation was meant to be…"*) and approved the wrong key, exactly the failure a student would never notice.
 - **Making a 25–50 second pipeline feel instant.** Two models plus retries are slow. We serve verified questions from a cache, generate the next ones in the background, and when a student does wait for a live question, the screen shows each agent at work.
 - **An unstable free tier.** Models were often overloaded (HTTP 503), and each one allows only 20 requests per day. Retries with backoff, a hard cap on how long a student waits, non-AI fallbacks and a pre-verified demo bank keep the app usable.
 - **The Verifier can't see everything.** We reviewed all 26 questions in the bank one by one (with Claude Code): every answer was right, but the review found two prices written with `$` that rendered as a formula, and a near-duplicate question. Both models were correct and the student would still have seen a broken screen, so the schema now rejects it.
@@ -60,13 +60,14 @@ EvaluAI is a multi-agent system where **the agents never decide what reaches a s
 - A tutor whose core promise is testable: blind cross-model verification, a deterministic gate, and a sabotage test that measures it.
 - A complete product, not just a pipeline: four screens, a tutor that diagnoses errors, progress charts and a personal plan, all in Spanish.
 - It keeps working when the AI doesn't: cached questions, demo mode and non-AI fallbacks.
-- About 200 automated tests that never spend API quota.
+- Over 200 automated tests that never spend API quota.
 - Built solo, from scratch, in a first hackathon.
 
 ## What we learned
 
 - Use one LLM to check another, but make the check **blind** and use a **different model**; otherwise the second model just agrees with the first.
 - Keep decisions that matter (what reaches a student, mastery, the schedule) in deterministic code, and use LLMs for language.
+- Not every model can be a Verifier. A weak one bends the question until it matches an option, so measure it before trusting it.
 - A metric that always looks perfect (0% discarded) needs its own test. Planting errors on purpose is a cheap, convincing way to evaluate an AI safety mechanism.
 - Treat everything a user types as untrusted, even in an educational app.
 

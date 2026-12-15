@@ -133,13 +133,14 @@ def render() -> None:
     elif metrics.accepted == 0:
         st.caption("Aún no se generaron preguntas en este servidor.")
 
-    _redteam(service.redteam_report())
+    report = service.redteam_report()
+    if report is not None and report.total:
+        _redteam(report)
+        _comparison(service.redteam_comparison(report), report.verifier_model)
 
 
 def _redteam(report) -> None:
     """Planted-error test: proof that the Verifier does not just approve everything."""
-    if report is None or not report.total:
-        return
     st.subheader("Prueba de sabotaje")
     st.markdown(
         "Que casi ninguna pregunta se descarte, ¿significa que el Verificador aprueba todo? "
@@ -183,3 +184,39 @@ def _redteam(report) -> None:
                 "Una pregunta «no detectada» puede no ser un fallo: a veces el número cambiado "
                 "no altera la respuesta (por ejemplo, un dato que no se usa)."
             )
+
+
+def _comparison(scores, production_model: str) -> None:
+    """Same sabotaged questions, other models: the choice of Verifier is measured, not guessed."""
+    if len(scores) < 2:
+        return
+    st.subheader("¿Da igual qué modelo verifica?")
+    st.markdown(
+        f"No. Repetimos la prueba con otros modelos, sobre las **mismas {scores[0].total} "
+        "preguntas saboteadas**:"
+    )
+    rows = [
+        f"| `{s.model}`{' (el que usamos)' if s.model == production_model else ''} "
+        f"| {s.caught} de {s.total} | {s.caught / s.total:.0%} |"
+        for s in scores
+    ]
+    st.markdown("\n".join(["| Verificador | Errores detectados | Tasa |", "|---|---|---|", *rows]))
+
+    weakest = scores[-1]
+    if not weakest.missed:
+        return
+    case = weakest.missed[0]
+    with st.expander(
+        "Ver un error que un Verificador más débil dejó pasar", icon=":material/gpp_bad:"
+    ):
+        st.markdown(f"Cambiamos {case.change.replace('->', '→')} en esta pregunta:")
+        st.markdown(f"> {case.stem}")
+        st.markdown(
+            f"`{weakest.model}` aprobó la respuesta guardada ({case.key}), aunque ya no era "
+            "válida. Este fue su razonamiento:"
+        )
+        st.text(case.verifier_reasoning)
+    st.caption(
+        "Es una muestra pequeña, y a veces el número cambiado no altera la respuesta. Aun así, "
+        "muestra por qué conviene medir a un modelo antes de confiarle la verificación."
+    )

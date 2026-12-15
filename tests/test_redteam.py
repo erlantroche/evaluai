@@ -8,7 +8,14 @@ import pytest
 
 from evaluai.agents.verifier import VerifierAgent
 from evaluai.llm import LLMError, LLMQuotaError
-from evaluai.redteam import RedTeamReport, load_report, plant_error, run
+from evaluai.redteam import (
+    RedTeamReport,
+    compare_path,
+    load_comparison,
+    load_report,
+    plant_error,
+    run,
+)
 from evaluai.schemas import VerifiedQuestion
 from tests.conftest import VER_MODEL, FakeLLM, make_answer, make_question
 
@@ -111,3 +118,51 @@ def test_resume_is_ignored_for_another_verifier_model():
 def test_several_errors_in_a_row_stop_the_run():
     report = run(three_items(), VerifierAgent(FakeLLM([LLMError("503")] * 3), VER_MODEL))
     assert report.total == 0 and report.stopped_early.startswith("error")
+
+
+def test_comparison_uses_the_same_questions_and_skips_partial_reports(tmp_path):
+    items = [item(1, stem="Halla $x$ si $2x = 8$."), item(2, stem="Halla $x$ si $3x = 12$.")]
+    extra = item(3, stem="Halla $x$ si $5x = 20$.")
+
+    def score(model, answers, questions):
+        return run(questions, VerifierAgent(FakeLLM(answers), model))
+
+    def save(report):
+        path = compare_path(report.verifier_model, tmp_path)
+        path.write_text(report.to_json(), encoding="utf-8")
+
+    caught = {"chosen_option": "A"}
+    main = score("strong/model", [make_answer(**caught)] * 2, items)
+    # misses one shared question; its result on a question the main model never saw is ignored
+    save(score("weak", [make_answer(), make_answer(**caught), make_answer()], [*items, extra]))
+    save(score("partial", [make_answer(**caught)], items[:1]))
+    save(main)  # the main model's own file must not be listed twice
+    (tmp_path / "broken.json").write_text("{", encoding="utf-8")
+
+    scores = load_comparison(main, tmp_path)
+    assert [(s.model, s.caught, s.total) for s in scores] == [
+        ("strong/model", 2, 2),
+        ("weak", 1, 2),
+    ]
+    assert [case.question_id for case in scores[1].missed] == [1]
+    assert load_comparison(main, tmp_path / "missing") == [scores[0]]
+
+
+def test_compare_path_is_a_safe_file_name(tmp_path):
+    assert compare_path("../models/x y", tmp_path).parent == tmp_path
+
+
+def test_reworded_question_keeps_its_planted_error():
+    """Editing a stem in the bank must not re-roll its error or count the question twice."""
+    first = run([item(1)], VerifierAgent(FakeLLM([make_answer(chosen_option="A")]), VER_MODEL))
+    reworded = item(1, stem="Resuelve: si $2x + 3 = 11$, ¿cuánto vale $x$?")
+
+    resumed = run([reworded], VerifierAgent(FakeLLM([]), VER_MODEL), resume=first)
+    assert resumed.cases == first.cases
+
+    other = run([reworded], VerifierAgent(FakeLLM([make_answer()]), "other"), reference=first)
+    assert other.cases[0].stem == first.cases[0].stem
+
+    unrelated = item(1, stem="Halla $x$ si $4x = 16$.", difficulty=3)  # same id, other database
+    fresh = run([unrelated], VerifierAgent(FakeLLM([make_answer()]), "other"), reference=first)
+    assert fresh.cases[0].stem != first.cases[0].stem

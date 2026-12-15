@@ -17,8 +17,8 @@
 | **1:45–1:55** | Open *¿Cómo se verificó esta pregunta?* | And I can see exactly how this question was verified: which models, and the Verifier's own reasoning. |
 | **1:55–2:05** | Click *Otra similar*, answer it correctly, show "¡Correcto!" | Then it gives me a similar question, so I practice the same skill right away. |
 | **2:05–2:25** | *Progreso y plan*: mastery chart, then *Crear mi plan* and scroll the day cards | My progress is computed in plain Python from my answers, not guessed by an AI. The Planner turns it into a day-by-day plan until my exam, with more time for my weakest topics. |
-| **2:25–2:45** | *Cómo funciona*: diagram, metrics, then the **Prueba de sabotaje** metrics and one example | How do we know the Verifier works? We sabotaged verified questions on purpose, changing a number but keeping the old answer, and the Verifier caught 17 out of 17. A deterministic Python orchestrator, not an AI, decides what reaches a student. |
-| **2:45–2:55** | GitHub README with the diagram; end card with repo and demo URLs | EvaluAI is open source, has about 200 tests that never spend API quota, and runs in demo mode even without a key. EvaluAI: practice that you can trust. |
+| **2:25–2:45** | *Cómo funciona*: diagram, metrics, then the **Prueba de sabotaje** metrics and the table comparing Verifiers | How do we know the Verifier works? We sabotaged verified questions on purpose, changing a number but keeping the old answer, and the Verifier caught 17 out of 17. A smaller model let three through. A deterministic Python orchestrator, not an AI, decides what reaches a student. |
+| **2:45–2:55** | GitHub README with the diagram; end card with repo and demo URLs | EvaluAI is open source, has over 200 tests that never spend API quota, and runs in demo mode even without a key. EvaluAI: practice that you can trust. |
 
 Check that **17 of 17** still matches the *Cómo funciona* page before recording.
 
@@ -36,5 +36,5 @@ Check that **17 of 17** still matches the *Cómo funciona* page before recording
 | 1:45–1:55 | Y puedo ver cómo se verificó esta pregunta: qué modelos participaron y el razonamiento del Verificador. |
 | 1:55–2:05 | Luego me da una pregunta similar, para practicar lo mismo enseguida. |
 | 2:05–2:25 | Mi progreso se calcula con Python a partir de mis respuestas, no lo adivina una IA. El Planificador lo convierte en un plan día a día hasta mi examen, con más tiempo para mis temas débiles. |
-| 2:25–2:45 | ¿Cómo sabemos que el Verificador funciona? Saboteamos a propósito preguntas ya verificadas, cambiando un número pero dejando la respuesta anterior, y el Verificador detectó 17 de 17. Un orquestador en Python, no una IA, decide qué llega al estudiante. |
-| 2:45–2:55 | EvaluAI es de código abierto, tiene unas 200 pruebas que no gastan cuota y funciona en modo demo incluso sin clave. EvaluAI: práctica en la que puedes confiar. |
+| 2:25–2:45 | ¿Cómo sabemos que el Verificador funciona? Saboteamos a propósito preguntas ya verificadas, cambiando un número pero dejando la respuesta anterior, y el Verificador detectó 17 de 17. Un modelo más pequeño dejó pasar tres. Un orquestador en Python, no una IA, decide qué llega al estudiante. |
+| 2:45–2:55 | EvaluAI es de código abierto, tiene más de 200 pruebas que no gastan cuota y funciona en modo demo incluso sin clave. EvaluAI: práctica en la que puedes confiar. |

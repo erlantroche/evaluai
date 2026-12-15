@@ -220,3 +220,37 @@ def test_how_it_works_shows_the_sabotage_test(monkeypatch, tmp_path):
     assert_no_errors(at)
     assert any(s.value == "Prueba de sabotaje" for s in at.subheader)
     assert any(m.label == "Errores detectados" and m.value == "1 de 1" for m in at.metric)
+    assert not any("qué modelo verifica" in s.value for s in at.subheader)  # nothing to compare
+
+
+def test_how_it_works_compares_verifier_models(monkeypatch, tmp_path):
+    from evaluai import redteam
+
+    def report(model, caught):
+        case = redteam.Case(
+            question_id=1,
+            topic="algebra",
+            difficulty=1,
+            change="11 -> 13",
+            stem="Si $2x + 3 = 13$, halla $x$.",
+            key="B",
+            caught=caught,
+            reason="mismatch" if caught else "",
+            verifier_option="C" if caught else "B",
+            verifier_reasoning="maybe it was meant to be 11",
+        )
+        return redteam.RedTeamReport(verifier_model=model, run_date="2026-12-15", cases=[case])
+
+    main, weak = report("strong", True), report("weak", False)
+    (tmp_path / "redteam.json").write_text(main.to_json(), encoding="utf-8")
+    (tmp_path / "cmp").mkdir()
+    (tmp_path / "cmp" / "weak.json").write_text(weak.to_json(), encoding="utf-8")
+    monkeypatch.setattr(redteam, "REDTEAM_PATH", tmp_path / "redteam.json")
+    monkeypatch.setattr(redteam, "COMPARE_DIR", tmp_path / "cmp")
+
+    at = open_page("how")
+    assert_no_errors(at)
+    table = next(m.value for m in at.markdown if m.value.startswith("| Verificador"))
+    assert "`strong` (el que usamos) | 1 de 1 | 100%" in table
+    assert "`weak` | 0 de 1 | 0%" in table
+    assert any("meant to be 11" in t.value for t in at.text)

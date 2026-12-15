@@ -313,6 +313,10 @@ class EvaluAI:
         """Saved result of `evaluai redteam` (planted errors vs. the verification gate)."""
         return redteam.load_report(redteam.REDTEAM_PATH)
 
+    def redteam_comparison(self, report: redteam.RedTeamReport) -> list[redteam.ModelScore]:
+        """The same sabotaged questions, judged by other candidate Verifier models."""
+        return redteam.load_comparison(report, redteam.COMPARE_DIR)
+
     def question_count(self) -> int:
         return self.db.count_questions()
 
