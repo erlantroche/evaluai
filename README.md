@@ -75,15 +75,16 @@ Another 10 generation runs were cut short by Gemini outages or the free-tier quo
 
 A 0% discard rate raises a fair question: *does the Verifier ever reject anything?* So we test it on purpose. `uv run evaluai redteam` takes questions that already passed, **changes one number in the stem while keeping the old answer key**, so the question no longer matches its key, and sends it through the exact same gate used in production (`orchestrator.judge`). The blind Verifier has to notice. The result is saved to `data/redteam.json` and shown on the app's *Cómo funciona* page, with examples. It is a small sample: the free tier allows 20 Verifier requests per day, so the run covers the first 17 questions of the bank, in order. `evaluai redteam` resumes where it stopped and never re-asks an answered case, so results can't be re-rolled.
 
-**Does the choice of Verifier matter?** Yes. We gave other Gemini models the same 17 sabotaged questions (`evaluai redteam --compare`):
+**Does the choice of Verifier matter?** Yes. We gave other models the same 17 sabotaged questions (`evaluai redteam --compare`):
 
 | Verifier | Planted errors caught |
 |---|---|
 | **`gemini-4-hydrogen`** (the one we use) | **17 of 17** |
+| `gemma-4-31b-it` (accurate, but 34–74 s per question when we timed it) | 16 of 17 |
 | `gemini-3.5-flash-lite` | 15 of 17 |
 | `gemini-3.1-flash-lite` | 14 of 17 |
 
-The misses are instructive. Asked to solve 3cos(x) − √3 = 0, which none of the options satisfies, `gemini-3.1-flash-lite` reasoned *"maybe the equation was meant to be 2\*cos(x) - sqrt(3) = 0?"* and approved the old key: a weak Verifier repairs the question until it fits an option. SymPy can't help there, because it checks the Verifier's value, not the question. This is a small sample, and in one case that both smaller models missed (a right angle changed to 108°) the old key still follows from the rest of the statement.
+The misses are instructive. Asked to solve 3cos(x) − √3 = 0, which none of the options satisfies, `gemini-3.1-flash-lite` reasoned *"maybe the equation was meant to be 2\*cos(x) - sqrt(3) = 0?"* and approved the old key: a weak Verifier repairs the question until it fits an option. SymPy can't help there, because it checks the Verifier's value, not the question. This is a small sample, and in one case that all three other models missed (a right angle changed to 108°) the old key still follows from the rest of the statement.
 
 ## Security
 
