@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import threading
 from datetime import date, timedelta
 from pathlib import Path
 
 import pytest
 
+from evaluai import service as service_module
 from evaluai.config import Settings
 from evaluai.db import Database
 from evaluai.llm import LLMError, LLMQuotaError
@@ -15,6 +17,7 @@ from evaluai.service import (
     NOTICE_API,
     NOTICE_QUOTA,
     NOTICE_REPEAT,
+    NOTICE_SLOW,
     EvaluAI,
     export_demo,
 )
@@ -250,3 +253,73 @@ def test_students_get_a_random_token_to_survive_reloads(demo):
 def test_bad_tokens_find_nobody(demo, token):
     demo.create_student("Ana", EXAM)
     assert demo.student_by_token(token) is None
+
+
+# --- a slow AI never blocks the student ----------------------------------
+class SlowLLM(FakeLLM):
+    """Blocks every call until `release` is set, like an overloaded API."""
+
+    def __init__(self, responses):
+        super().__init__(responses)
+        self.release = threading.Event()
+
+    def generate(self, **kwargs):
+        assert self.release.wait(10), "test forgot to release the fake LLM"
+        return super().generate(**kwargs)
+
+
+@pytest.fixture
+def slow_service(db, monkeypatch):
+    monkeypatch.setattr(service_module, "LIVE_WAIT_SECONDS", 0.2)
+    monkeypatch.setattr(service_module, "TEXT_WAIT_SECONDS", 0.2)
+    created = []
+
+    def factory(responses):
+        llm = SlowLLM(responses)
+        service = EvaluAI(settings(demo=False), db, llm=llm)
+        created.append((service, llm))
+        return service, llm
+
+    yield factory
+    for service, llm in created:
+        llm.release.set()
+        service._live_pool.shutdown(wait=True)
+        service._pool.shutdown(wait=True)
+
+
+def test_slow_generation_serves_cache_and_saves_the_late_question(db, slow_service):
+    seed(db)
+    late = make_question(stem="Pregunta tardía: si $x + 1 = 5$, halla $x$.")
+    service, llm = slow_service([late, make_answer()])
+    student = service.create_student("Ana", EXAM, syllabus="ecuaciones")
+    steps = []
+
+    served = service.next_question(
+        student, "algebra", 1, on_step=lambda s, d: steps.append((s, threading.current_thread()))
+    )
+    assert served.from_cache and served.notice == NOTICE_SLOW
+    assert steps[0] == ("generating", threading.main_thread())  # safe to draw on screen
+
+    llm.release.set()
+    service._live_pool.shutdown(wait=True)
+    assert db.has_stem(late.stem)
+
+
+def test_slow_tutor_falls_back_then_keeps_its_explanation(db, slow_service):
+    seed(db)
+    service, llm = slow_service([feedback()])
+    student = service.create_student("Ana", EXAM)
+    item = db.all_questions()[0]
+
+    outcome = service.answer(student, item, "A")
+    assert not outcome.correct and outcome.notice and outcome.feedback.explanation_steps
+
+    llm.release.set()
+    service._live_pool.shutdown(wait=True)
+    assert db.get_feedback(item.id, "A") is not None
+
+
+def test_slow_planner_returns_the_base_plan(slow_service):
+    service, _ = slow_service([LLMError("late")])
+    plan = service.plan(service.create_student("Ana", EXAM))
+    assert plan.days and not plan.written_by_ai

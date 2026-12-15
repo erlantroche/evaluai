@@ -13,6 +13,7 @@ import json
 import random
 import re
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from datetime import date
 from pathlib import Path
@@ -22,6 +23,7 @@ from evaluai.llm import LLMError, LLMQuotaError
 from evaluai.orchestrator import judge
 from evaluai.schemas import Question, VerifiedQuestion
 
+MAX_ERRORS_IN_ROW = 3
 REDTEAM_PATH = Path(__file__).resolve().parents[2] / "data" / "redteam.json"
 
 # Whole integers: not part of a word (x2, log_2) or of a decimal / thousands number (0.15, 1,5).
@@ -47,7 +49,9 @@ class RedTeamReport:
     verifier_model: str
     run_date: str
     cases: list[Case] = field(default_factory=list)
+    seed: int = 7
     skipped_no_number: int = 0
+    unanswered: int = 0  # the API failed, so these count neither as caught nor as missed
     stopped_early: str = ""
 
     @property
@@ -97,30 +101,45 @@ def run(
     *,
     seed: int = 7,
     limit: int | None = None,
-    on_case=None,
+    resume: RedTeamReport | None = None,
+    on_case: Callable[[Case, RedTeamReport], None] | None = None,
 ) -> RedTeamReport:
     """Plant one error per question and let the Verifier + gate judge it.
 
-    Quota or network errors stop the run early; the cases done so far are kept.
+    An overloaded API only skips that case; quota, or several errors in a row, stops the
+    run. Pass the saved report as `resume` to continue: answered cases are never asked
+    again, and each question always gets the same planted error, so results can't be re-rolled.
     """
-    rng = random.Random(seed)
-    report = RedTeamReport(verifier_model=verifier.model, run_date=date.today().isoformat())
+    report = RedTeamReport(
+        verifier_model=verifier.model, run_date=date.today().isoformat(), seed=seed
+    )
+    if resume and (resume.verifier_model, resume.seed) == (verifier.model, seed):
+        report.cases = list(resume.cases)
+    done = {case.stem for case in report.cases}
+    errors_in_row = 0
     for item in items:
         if limit is not None and report.total >= limit:
             break
-        planted = plant_error(item.question, rng)
+        planted = plant_error(item.question, random.Random(f"{seed}:{item.question.stem}"))
         if planted is None:
             report.skipped_no_number += 1
             continue
         broken, change = planted
+        if broken.stem in done:
+            continue
         try:
             answer = verifier.solve(broken.stem, broken.options)
         except LLMQuotaError as exc:
             report.stopped_early = f"quota: {exc}"
             break
         except LLMError as exc:
-            report.stopped_early = f"error: {exc}"
-            break
+            report.unanswered += 1
+            errors_in_row += 1
+            if errors_in_row >= MAX_ERRORS_IN_ROW:
+                report.stopped_early = f"error: {exc}"
+                break
+            continue
+        errors_in_row = 0
         reason, _, _ = judge(broken, answer)
         case = Case(
             question_id=item.id or 0,
@@ -136,7 +155,7 @@ def run(
         )
         report.cases.append(case)
         if on_case:
-            on_case(case)
+            on_case(case, report)
     return report
 
 

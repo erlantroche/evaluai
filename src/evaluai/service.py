@@ -12,8 +12,10 @@ from __future__ import annotations
 
 import json
 import logging
+import queue
 import re
 import threading
+import time
 from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 from dataclasses import asdict, dataclass
@@ -48,10 +50,14 @@ TOKEN_RE = re.compile(r"[A-Za-z0-9_-]{16,64}")
 logger = logging.getLogger(__name__)
 
 DEMO_PATH = Path(__file__).resolve().parents[2] / "data" / "demo_questions.json"
-PREFETCH_WAIT_SECONDS = 120
+# Longest a student waits for the AI before getting verified content instead. The work
+# keeps running in the background and its result is saved, so it is not wasted.
+LIVE_WAIT_SECONDS = 75.0  # a new question (Generator + Verifier, maybe retries)
+TEXT_WAIT_SECONDS = 40.0  # a Tutor explanation or the Planner's text
 
 NOTICE_QUOTA = "Se agotó por ahora la cuota gratuita de IA. Te mostramos preguntas ya verificadas."
 NOTICE_API = "No pudimos conectar con la IA. Te mostramos una pregunta ya verificada."
+NOTICE_SLOW = "La IA está tardando más de lo normal. Te mostramos una pregunta ya verificada."
 NOTICE_UNVERIFIED = (
     "No logramos verificar una pregunta nueva a tiempo, así que te mostramos una ya verificada."
 )
@@ -108,6 +114,8 @@ class EvaluAI:
             self.tutor = TutorAgent(llm, settings.generator_model)
             self.planner = PlannerAgent(llm, settings.generator_model)
         self._pool = ThreadPoolExecutor(max_workers=2, thread_name_prefix="evaluai-bg")
+        # What a student is waiting for right now never queues behind background work.
+        self._live_pool = ThreadPoolExecutor(max_workers=8, thread_name_prefix="evaluai-live")
         self._prefetch: dict[tuple[int, str, int], Future[GenerationResult]] = {}
         self._refilling: set[tuple[str, int]] = set()
         self._lock = threading.Lock()
@@ -186,6 +194,7 @@ class EvaluAI:
         on_step: StepCallback | None = None,
     ) -> ServedQuestion | None:
         """Pick the next question. Returns None only if there is nothing at all to show."""
+        deadline = time.monotonic() + LIVE_WAIT_SECONDS
         seen = self.db.seen_question_ids(student.id) | set(exclude)
         if similar_to is not None and similar_to.id is not None:
             seen.add(similar_to.id)
@@ -197,14 +206,15 @@ class EvaluAI:
                 return ServedQuestion(cached, from_cache=True)
             if not self.live:
                 return self._fallback(topic, difficulty, seen, "")
-            served = self._generate(student, topic, difficulty, seen, on_step, similar_to)
-            return served
+            return self._generate(student, topic, difficulty, seen, on_step, similar_to, deadline)
 
         future = self._take_prefetch(key)
         if future is not None:
             try:
-                result = future.result(timeout=PREFETCH_WAIT_SECONDS)
-            except (FutureTimeout, Exception) as exc:  # noqa: BLE001 - never break the UI
+                result = future.result(timeout=max(deadline - time.monotonic(), 0))
+            except FutureTimeout:
+                return self._fallback(topic, difficulty, seen, NOTICE_SLOW)
+            except Exception as exc:  # noqa: BLE001 - never break the UI
                 logger.warning("Prefetch failed: %s", exc)
                 result = None
             if result and result.ok and result.question.id not in seen:
@@ -219,8 +229,8 @@ class EvaluAI:
                 return ServedQuestion(cached, from_cache=True)
         if not self.live:
             return self._fallback(topic, difficulty, seen, "")
-        served = self._generate(student, topic, difficulty, seen, on_step, None)
-        if personalized and not served.from_cache:
+        served = self._generate(student, topic, difficulty, seen, on_step, None, deadline)
+        if personalized and served is not None and not served.from_cache:
             self._start_prefetch(student, topic, difficulty)
         return served
 
@@ -233,9 +243,10 @@ class EvaluAI:
             feedback = self.db.get_feedback(item.id, chosen_option)
             if feedback is None and self.tutor is not None:
                 try:
-                    feedback = self.tutor.explain(question, chosen_option)
-                    self.db.save_feedback(item.id, chosen_option, feedback)
-                except LLMError:
+                    feedback = self._live_pool.submit(self._explain, item, chosen_option).result(
+                        timeout=TEXT_WAIT_SECONDS
+                    )
+                except (FutureTimeout, LLMError):
                     notice = (
                         "El Tutor no está disponible ahora; te mostramos la solución verificada."
                     )
@@ -251,6 +262,11 @@ class EvaluAI:
             error_type=error_type,
         )
         return AnswerOutcome(correct, question.correct_option, feedback, error_type, notice)
+
+    def _explain(self, item: VerifiedQuestion, chosen_option: str) -> TutorFeedback:
+        feedback = self.tutor.explain(item.question, chosen_option)
+        self.db.save_feedback(item.id, chosen_option, feedback)
+        return feedback
 
     def report(self, item: VerifiedQuestion, reason: str = "") -> None:
         if item.id is not None:
@@ -270,9 +286,11 @@ class EvaluAI:
         text = None
         if self.planner is not None:
             try:
-                text = self.planner.write(student, mastery, schedule, today)
-            except LLMError as exc:
-                logger.warning("Planner unavailable: %s", exc)
+                text = self._live_pool.submit(
+                    self.planner.write, student, mastery, schedule, today
+                ).result(timeout=TEXT_WAIT_SECONDS)
+            except (FutureTimeout, LLMError) as exc:
+                logger.warning("Planner unavailable: %s", exc or "too slow")
         return assemble_plan(student, mastery, schedule, today, text)
 
     def metrics(self) -> Metrics:
@@ -310,18 +328,35 @@ class EvaluAI:
         seen: set[int],
         on_step: StepCallback | None,
         similar_to: VerifiedQuestion | None,
+        deadline: float,
     ) -> ServedQuestion | None:
+        """Generate live, reporting each step, but never past `deadline`."""
         assert self.orchestrator is not None
+        # Steps travel through a queue: Streamlit may only be called from the caller's thread.
+        steps: queue.SimpleQueue[tuple[str, str]] = queue.SimpleQueue()
+        future = self._live_pool.submit(
+            self.orchestrator.generate_verified,
+            topic,
+            difficulty,
+            syllabus=student.syllabus,
+            target=student.target,
+            similar_to=similar_to.question.stem if similar_to else "",
+            subtopic=similar_to.subtopic if similar_to and similar_to.subtopic else None,
+            on_step=lambda step, detail: steps.put((step, detail)),
+        )
+        while not (future.done() and steps.empty()) and time.monotonic() < deadline:
+            try:
+                step = steps.get(timeout=0.1)
+            except queue.Empty:
+                continue
+            if on_step:
+                on_step(*step)
         try:
-            result = self.orchestrator.generate_verified(
-                topic,
-                difficulty,
-                syllabus=student.syllabus,
-                target=student.target,
-                similar_to=similar_to.question.stem if similar_to else "",
-                subtopic=similar_to.subtopic if similar_to and similar_to.subtopic else None,
-                on_step=on_step,
-            )
+            result = future.result(timeout=0)
+        except FutureTimeout:
+            future.cancel()  # only drops it if it had not started yet
+            logger.warning("Live generation is slow; serving a cached question")
+            return self._fallback(topic, difficulty, seen, NOTICE_SLOW)
         except LLMQuotaError:
             return self._fallback(topic, difficulty, seen, NOTICE_QUOTA)
         except LLMError as exc:

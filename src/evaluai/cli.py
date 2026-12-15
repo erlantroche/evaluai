@@ -139,20 +139,32 @@ def cmd_redteam(args: argparse.Namespace) -> int:
     )
     print(f"Verifier: {settings.verifier_model}")
 
-    def show(case: redteam.Case) -> None:
+    output = Path(args.output)
+    previous = None if args.fresh else redteam.load_report(output)
+
+    def save_and_show(case: redteam.Case, so_far: redteam.RedTeamReport) -> None:
+        output.write_text(so_far.to_json(), encoding="utf-8")
         verdict = f"CAUGHT ({case.reason})" if case.caught else "MISSED"
         print(f"{verdict:<22} #{case.question_id:<3} {case.change:<12} | {case.stem[:70]}")
 
-    report = redteam.run(db.all_questions(), verifier, seed=args.seed, limit=args.n, on_case=show)
+    report = redteam.run(
+        db.all_questions(),
+        verifier,
+        seed=args.seed,
+        limit=args.n,
+        resume=previous,
+        on_case=save_and_show,
+    )
     if report.stopped_early:
-        print(f"Stopped early: {report.stopped_early}")
+        print(f"Stopped early: {report.stopped_early}. Run again to continue.")
     print(
         f"\ncaught {report.caught} of {report.total} planted errors ({report.catch_rate:.0%})"
-        f" | by reason: {report.by_reason} | skipped (no number): {report.skipped_no_number}"
+        f" | by reason: {report.by_reason} | no API answer: {report.unanswered}"
+        f" | skipped (no number): {report.skipped_no_number}"
     )
     if report.total:
-        Path(args.output).write_text(report.to_json(), encoding="utf-8")
-        print(f"Saved to {args.output}")
+        output.write_text(report.to_json(), encoding="utf-8")
+        print(f"Saved to {output}")
     return 0 if report.total else 1
 
 
@@ -181,6 +193,7 @@ def main(argv: list[str] | None = None) -> int:
     red.add_argument("-n", type=int, default=None, help="max questions (default: all)")
     red.add_argument("--seed", type=int, default=7)
     red.add_argument("--output", default=str(redteam.REDTEAM_PATH))
+    red.add_argument("--fresh", action="store_true", help="ignore the saved report and start over")
     red.set_defaults(func=cmd_redteam)
 
     args = parser.parse_args(argv)
