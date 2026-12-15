@@ -1,5 +1,14 @@
 {
  "version": 1,
+ "generation_metrics": {
+  "accepted": 27,
+  "discarded": 0,
+  "errors": 10,
+  "api_calls": 70,
+  "seconds": 1095.032574894995,
+  "discard_reasons": {},
+  "error_calls": 87
+ },
  "questions": [
   {
    "item": {
@@ -32,7 +41,47 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "reading",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas resuelto el sistema correctamente y hallado $y = 1$, pero marcaste ese valor en lugar de responder por $x$.",
+     "explanation_steps": [
+      "Sumamos ambas ecuaciones directamente para eliminar la variable $y$: $(2x + y) + (x - y) = 7 + 2$.",
+      "Al simplificar los términos semejantes obtenemos $3x = 9$.",
+      "Dividimos entre 3 ambos lados de la igualdad y resulta $x = 3$.",
+      "Si quisiéramos hallar $y$, sustituimos $x = 3$ en la segunda ecuación ($3 - y = 2$), obteniendo $y = 1$. Sin embargo, la pregunta pide específicamente el valor de $x$."
+     ],
+     "tip": "Antes de marcar tu opción final, vuelve a leer qué variable o valor específico te pide el enunciado.",
+     "encouragement": "¡Buen esfuerzo! Tu procedimiento fue correcto, solo falta asegurar cuál variable te están pidiendo."
+    },
+    "B": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas cometido un pequeño desliz aritmético o de signos al combinar ambas ecuaciones para despejar $x$.",
+     "explanation_steps": [
+      "Escribimos el sistema de ecuaciones: $2x + y = 7$ y $x - y = 2$.",
+      "Sumamos ambas ecuaciones término a término para eliminar la variable $y$: $(2x + y) + (x - y) = 7 + 2$.",
+      "Al simplificar, las $y$ se cancelan ($y - y = 0$) y obtenemos $3x = 9$.",
+      "Dividimos entre $3$ a ambos lados de la igualdad: $x = \\frac{9}{3} = 3$."
+     ],
+     "tip": "Al usar el método de reducción, asegúrate de sumar o restar también los términos independientes del lado derecho.",
+     "encouragement": "¡Vas por muy buen camino, no te desanimes por un detalle de cálculo!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Probablemente llegaste con éxito a la igualdad $3x = 9$, pero olvidaste realizar el último paso para despejar $x$.",
+     "explanation_steps": [
+      "Escribimos el sistema de ecuaciones: $2x + y = 7$ y $x - y = 2$.",
+      "Sumamos ambas ecuaciones para eliminar la variable $y$: $(2x + x) + (y - y) = 7 + 2$.",
+      "Esto nos da la ecuación simplificada $3x = 9$.",
+      "Finalmente, dividimos entre $3$ en ambos lados para despejar $x$: $x = \\frac{9}{3} = 3$."
+     ],
+     "tip": "Antes de marcar tu respuesta, asegúrate de haber despejado por completo la incógnita que te piden.",
+     "encouragement": "¡Hiciste la parte más difícil del procedimiento, sigue así!"
+    }
+   }
   },
   {
    "item": {
@@ -66,7 +115,50 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas restado directamente el cateto de la hipotenusa ($13 - 5 = 8$) sin elevar los valores al cuadrado.",
+     "explanation_steps": [
+      "Para relacionar los lados de un triángulo rectángulo, debemos usar el Teorema de Pitágoras: $a^2 + b^2 = c^2$, donde $c$ es la hipotenusa.",
+      "Sustituimos la hipotenusa ($c = 13$) y el cateto conocido ($a = 5$): $5^2 + b^2 = 13^2$.",
+      "Calculamos las potencias: $25 + b^2 = 169$.",
+      "Despejamos $b^2$ restando $25$ a ambos lados: $b^2 = 169 - 25 = 144$.",
+      "Obtenemos la raíz cuadrada de $144$: $b = \\sqrt{144} = 12\\text{ cm}$."
+     ],
+     "tip": "Recuerda que en el Teorema de Pitágoras los lados se relacionan a través de sus cuadrados ($c^2 = a^2 + b^2$), no de forma directa.",
+     "encouragement": "¡Sigue practicando, estás haciendo un excelente trabajo de preparación!"
+    },
+    "C": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas sumado directamente la hipotenusa y el cateto conocido ($13 + 5 = 18$). En un triángulo rectángulo, los lados no se suman de forma lineal, sino que sus cuadrados se relacionan mediante el Teorema de Pitágoras.",
+     "explanation_steps": [
+      "Identificamos el Teorema de Pitágoras: $a^2 + b^2 = c^2$, donde $c$ es la hipotenusa y $a, b$ son los catetos.",
+      "Sustituimos los datos que nos da el problema: $5^2 + b^2 = 13^2$.",
+      "Calculamos los cuadrados: $25 + b^2 = 169$.",
+      "Despejamos $b^2$ restando $25$ en ambos lados: $b^2 = 169 - 25 = 144$.",
+      "Calculamos la raíz cuadrada para hallar la longitud del cateto: $b = \\sqrt{144} = 12\\text{ cm}$."
+     ],
+     "tip": "Para calcular un cateto, nunca sumes las medidas directamente: resta los cuadrados ($c^2 - a^2$) y luego saca la raíz cuadrada.",
+     "encouragement": "¡Sigue practicando, con cada ejercicio dominas mejor el Teorema de Pitágoras!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Parece que sumaste los cuadrados de $5$ y $13$ pensando que ambos eran catetos. Sin embargo, el problema indica que $13\\text{ cm}$ ya es la hipotenusa.",
+     "explanation_steps": [
+      "Recuerda la fórmula del Teorema de Pitágoras: $a^2 + b^2 = c^2$, donde $c$ es la hipotenusa y $a, b$ son los catetos.",
+      "Sustituye los datos del problema en la fórmula: $5^2 + b^2 = 13^2$.",
+      "Eleva los números al cuadrado: $25 + b^2 = 169$.",
+      "Despeja $b^2$ restando $25$ a $169$: $b^2 = 169 - 25 = 144$.",
+      "Calcula la raíz cuadrada para hallar la longitud del cateto: $b = \\sqrt{144} = 12\\text{ cm}$."
+     ],
+     "tip": "Identifica primero la hipotenusa; si buscas un cateto, siempre debes restar los cuadrados en lugar de sumarlos.",
+     "encouragement": "¡Sigue practicando, cada intento te acerca más a dominar la geometría!"
+    }
+   }
   },
   {
    "item": {
@@ -99,7 +191,45 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas confundido los valores trigonométricos de los ángulos notables, asociando $\\frac{\\sqrt{3}}{2}$ con $\\cos(60°)$ en lugar de $\\cos(30°)$.",
+     "explanation_steps": [
+      "Primero, despejamos $\\cos(x)$ de la ecuación dada: $2\\cos(x) - \\sqrt{3} = 0 \\implies 2\\cos(x) = \\sqrt{3} \\implies \\cos(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Recordamos los valores de las razones trigonométricas para ángulos notables: $\\cos(30°) = \\frac{\\sqrt{3}}{2}$ y $\\cos(60°) = \\frac{1}{2}$.",
+      "Dado que buscamos el ángulo cuyo coseno es $\\frac{\\sqrt{3}}{2}$, concluimos que $x = 30°$."
+     ],
+     "tip": "Recuerda que a menor ángulo agudo, mayor es su coseno: $\\cos(30°) = \\frac{\\sqrt{3}}{2}$ es mayor que $\\cos(60°) = \\frac{1}{2}$.",
+     "encouragement": "¡Vas por buen camino, sigue repasando los ángulos notables!"
+    },
+    "B": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas confundido los valores de las razones trigonométricas de los ángulos notables, asociando el valor $\\frac{\\sqrt{3}}{2}$ con $45^\\circ$ en lugar de $30^\\circ$.",
+     "explanation_steps": [
+      "Primero despejamos $\\cos(x)$ de la ecuación $2\\cos(x) - \\sqrt{3} = 0$, obteniendo $2\\cos(x) = \\sqrt{3}$ y luego $\\cos(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Recordamos los valores del coseno para los ángulos notables: $\\cos(30^\\circ) = \\frac{\\sqrt{3}}{2}$, $\\cos(45^\\circ) = \\frac{\\sqrt{2}}{2}$ y $\\cos(60^\\circ) = \\frac{1}{2}$.",
+      "Como el coseno de $x$ es igual a $\\frac{\\sqrt{3}}{2}$, concluimos que el ángulo agudo que satisface la ecuación es $x = 30^\\circ$."
+     ],
+     "tip": "Construir una pequeña tabla con los valores de senos y cosenos de $30^\\circ$, $45^\\circ$ y $60^\\circ$ antes de responder te ayudará a evitar confusiones.",
+     "encouragement": "¡Sigue practicando, cada intento te acerca más a dominar los ángulos notables!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy posible que hayas despejado correctamente la ecuación hasta llegar a $\\cos(x) = \\frac{\\sqrt{3}}{2}$, pero confundiste cuál ángulo notable da ese valor.",
+     "explanation_steps": [
+      "Primero, despejamos $\\cos(x)$ sumando $\\sqrt{3}$ a ambos lados: $2\\cos(x) = \\sqrt{3}$.",
+      "Dividimos entre $2$ para aislar la función trigonométrica: $\\cos(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Buscamos el ángulo agudo notables cuyo coseno vale $\\frac{\\sqrt{3}}{2}$. Recordamos que $\\cos(30°) = \\frac{\\sqrt{3}}{2}$ y $\\cos(60°) = \\frac{1}{2}$.",
+      "Por lo tanto, la medida del ángulo agudo es $x = 30°$."
+     ],
+     "tip": "Recuerda la tabla de ángulos notables: a menor ángulo agudo ($30°$), mayor es el valor del coseno ($\\frac{\\sqrt{3}}{2}$).",
+     "encouragement": "¡Vas por muy buen camino, sigue practicando la tabla de razones trigonométricas!"
+    }
+   }
   },
   {
    "item": {
@@ -134,7 +264,47 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas planteado bien la diferencia de porcentajes, pero tuviste una pequeña falla al realizar la división final para hallar la capacidad total.",
+     "explanation_steps": [
+      "Convertimos la cantidad inicial $3/5$ a porcentaje: $\\frac{3}{5} = 60\\%$.",
+      "Hallamos la diferencia entre el porcentaje inicial ($60\\%$) y el final ($45\\%$): $60\\% - 45\\% = 15\\%$.",
+      "Esta diferencia del $15\\%$ corresponde exactamente a los 45 litros extraídos: $15\\% \\text{ de } C = 45$.",
+      "Despejamos la capacidad total $C$: $C = \\frac{45}{0{,}15} = \\frac{4500}{15} = 300$ litros."
+     ],
+     "tip": "Para evitar errores al dividir por decimales, multiplica el numerador y denominador por 100 para trabajar con enteros: $\\frac{45}{0{,}15} = \\frac{4500}{15}$.",
+     "encouragement": "¡Vas por excelente camino, mantén la concentración en las operaciones!"
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es posible que hayas planteado bien la diferencia entre los porcentajes, pero cometiste un pequeño desliz aritmético al dividir los 45 litros entre el porcentaje extraído.",
+     "explanation_steps": [
+      "Convertimos la fracción inicial a porcentaje: $\\frac{3}{5} = 0{,}60 = 60\\%$.",
+      "Calculamos la fracción de capacidad que se extrajo restando el nivel inicial menos el final: $60\\% - 45\\% = 15\\%$.",
+      "Sabemos que ese $15\\%$ equivale a los 45 litros extraídos, por lo que planteamos la ecuación: $0{,}15 \\cdot C = 45$.",
+      "Despejamos la capacidad total ($C$): $C = \\frac{45}{0{,}15} = 300$ litros."
+     ],
+     "tip": "Al dividir por un número decimal como $0{,}15$, puedes multiplicar tanto el numerador como el denominador por 100 para trabajar con enteros: $\\frac{4500}{15} = 300$.",
+     "encouragement": "¡Vas por buen camino, solo es cuestión de afinar las operaciones decimales!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas identificado correctamente que la cantidad inicial era el $60\\%$, pero tuviste un pequeño desliz aritmético al calcular la diferencia de porcentaje o al despejar la capacidad.",
+     "explanation_steps": [
+      "Convertimos la fracción inicial a porcentaje: $\\frac{3}{5} = 0{,}60 = 60\\%$.",
+      "Restamos el porcentaje final ($45\\%$) del inicial ($60\\%$) para saber a qué porcentaje corresponden los 45 litros extraídos: $60\\% - 45\\% = 15\\%$.",
+      "Planteamos la relación: el $15\\%$ de la capacidad total ($C$) es igual a 45 litros ($0{,}15 \\cdot C = 45$).",
+      "Despejamos $C$: $C = \\frac{45}{0{,}15} = 300$ litros."
+     ],
+     "tip": "Revisa siempre tus restas sencillas para asegurarte de que no afecten el resultado final.",
+     "encouragement": "¡Buen intento, estás muy cerca de dominar este tipo de problemas!"
+    }
+   }
   },
   {
    "item": {
@@ -169,7 +339,51 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas restado los exponentes en el numerador y en el denominador de forma individual, ignorando las restas. Recuerda que no se pueden simplificar términos separados si hay sumas o restas de por medio.",
+     "explanation_steps": [
+      "Para simplificar correctamente la fracción, primero debemos factorizar el numerador y el denominador.",
+      "En el numerador factorizamos $3^{x+1}$, obteniendo: $3^{x+1}(3^2 - 1) = 3^{x+1}(8)$.",
+      "En el denominador factorizamos $3^x$, obteniendo: $3^x(3^1 - 1) = 3^x(2)$.",
+      "Sustituimos estas expresiones en la fracción: $E = \\frac{8 \\cdot 3^{x+1}}{2 \\cdot 3^x}$.",
+      "Simplificamos los coeficientes $\\frac{8}{2} = 4$ y las potencias $\\frac{3^{x+1}}{3^x} = 3^1$.",
+      "Finalmente, multiplicamos los resultados: $E = 4 \\cdot 3 = 12$."
+     ],
+     "tip": "Si ves sumas o restas en el numerador o denominador, siempre factoriza antes de simplificar.",
+     "encouragement": "¡Vas por buen camino, la práctica constante te hará dominar estos ejercicios!"
+    },
+    "B": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es probable que al simplificar hayas calculado correctamente la división de los coeficientes ($8 / 2 = 4$), pero olvidaste multiplicar por la potencia de base 3 que aún quedaba al restar los exponentes.",
+     "explanation_steps": [
+      "Paso 1: Factoriza la menor potencia en el numerador: $3^{x+3} - 3^{x+1} = 3^{x+1}(3^2 - 1) = 8 \\cdot 3^{x+1}$.",
+      "Paso 2: Factoriza la menor potencia en el denominador: $3^{x+1} - 3^x = 3^x(3^1 - 1) = 2 \\cdot 3^x$.",
+      "Paso 3: Expresa la fracción con las factorizaciones: $E = \\frac{8 \\cdot 3^{x+1}}{2 \\cdot 3^x}$.",
+      "Paso 4: Simplifica los coeficientes ($8 / 2 = 4$) y aplica la resta de exponentes en las potencias de igual base: $\\frac{3^{x+1}}{3^x} = 3^{(x+1)-x} = 3^1 = 3$.",
+      "Paso 5: Multiplica ambos resultados para obtener el valor numérico: $E = 4 \\cdot 3 = 12$."
+     ],
+     "tip": "Al simplificar potencias de igual base, resta los exponentes paso a paso para asegurarte de no omitir la base resultante.",
+     "encouragement": "¡Buen esfuerzo! Un pequeño ajuste en las propiedades de exponentes y dominarás este tipo de problemas."
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas calculado correctamente el resultado del numerador obteniendo 24, pero olvidaste dividir entre el valor del denominador.",
+     "explanation_steps": [
+      "Factoriza la potencia de menor exponente en el numerador: $3^{x+3} - 3^{x+1} = 3^{x+1}(3^2 - 1) = 8 \\cdot 3^{x+1}$.",
+      "Factoriza la potencia de menor exponente en el denominador: $3^{x+1} - 3^x = 3^x(3^1 - 1) = 2 \\cdot 3^x$.",
+      "Escribe la fracción simplificada: $E = \\frac{8 \\cdot 3^{x+1}}{2 \\cdot 3^x}$.",
+      "Divide los coeficientes $\\frac{8}{2} = 4$ y aplica la propiedad de cocientes de potencias con la misma base $\\frac{3^{x+1}}{3^x} = 3^1$.",
+      "Multiplica los factores restantes: $E = 4 \\cdot 3 = 12$."
+     ],
+     "tip": "Asegúrate de completar la división entre el numerador y el denominador antes de marcar tu opción.",
+     "encouragement": "¡Buen intento! Con un poco más de atención a la división final lo lograrás a la primera."
+    }
+   }
   },
   {
    "item": {
@@ -203,7 +417,47 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas hallado correctamente la altura del trapecio ($8\\text{ m}$), pero aplicaste la fórmula del área usando solo la base menor ($12 \\cdot 8 = 96\\text{ m}^2$).",
+     "explanation_steps": [
+      "Trazamos una perpendicular desde el vértice $B$ hacia la base $CD$, formando un triángulo rectángulo de base $18 - 12 = 6\\text{ m}$ e hipotenusa de $10\\text{ m}$.",
+      "Calculamos la altura $h$ con el teorema de Pitágoras: $h = \\sqrt{10^2 - 6^2} = \\sqrt{64} = 8\\text{ m}$.",
+      "La fórmula del área de un trapecio es $\\text{Área} = \\frac{\\text{Base mayor} + \\text{Base menor}}{2} \\cdot h$.",
+      "Reemplazamos los datos: $\\text{Área} = \\frac{18 + 12}{2} \\cdot 8 = 15 \\cdot 8 = 120\\text{ m}^2$."
+     ],
+     "tip": "Recuerda que el área de un trapecio requiere promediar sus dos bases paralelas antes de multiplicar por la altura.",
+     "encouragement": "¡Hiciste un excelente trabajo al calcular la altura con Pitágoras, sigue practicando!"
+    },
+    "C": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas tomado la medida del lado inclinado ($10\\text{ m}$) directamente como si fuera la altura del trapecio. Recuerda que la altura siempre debe ser perpendicular a las bases.",
+     "explanation_steps": [
+      "Identificamos que el trapecio tiene bases paralelas de $12\\text{ m}$ y $18\\text{ m}$, y un lado inclinado de $10\\text{ m}$.",
+      "Para calcular la altura $h$, trazamos una perpendicular desde el vértice $B$ a la base $CD$, formando un triángulo rectángulo de cateto base $18 - 12 = 6\\text{ m}$ e hipotenusa $10\\text{ m}$.",
+      "Aplicamos el teorema de Pitágoras para hallar la altura: $h = \\sqrt{10^2 - 6^2} = \\sqrt{100 - 36} = \\sqrt{64} = 8\\text{ m}$.",
+      "Calculamos el área usando la fórmula del trapecio: $\\text{Área} = \\frac{12 + 18}{2} \\cdot 8 = 15 \\cdot 8 = 120\\text{ m}^2$."
+     ],
+     "tip": "La altura siempre forma un ángulo de $90^\\circ$ con las bases; jamás uses el lado inclinado como altura.",
+     "encouragement": "¡Vas por excelente camino, sigue practicando estos detalles geométricos!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas encontrado correctamente la altura del trapecio ($8\\text{ m}$), pero olvidaste dividir entre 2 al aplicar la fórmula del área.",
+     "explanation_steps": [
+      "Trazamos una perpendicular desde $B$ hacia el lado $CD$ para formar un triángulo rectángulo de hipotenusa $10\\text{ m}$ y base $18 - 12 = 6\\text{ m}$.",
+      "Aplicamos el teorema de Pitágoras para calcular la altura $h$: $h = \\sqrt{10^2 - 6^2} = \\sqrt{64} = 8\\text{ m}$.",
+      "Recordamos la fórmula del área del trapecio: $\\text{Área} = \\frac{\\text{base}_1 + \\text{base}_2}{2} \\cdot h$.",
+      "Reemplazamos los valores: $\\text{Área} = \\frac{12 + 18}{2} \\cdot 8 = 15 \\cdot 8 = 120\\text{ m}^2$."
+     ],
+     "tip": "Recuerda que el área de un trapecio usa el promedio de sus bases, por lo que siempre debes dividir la suma de las bases entre 2.",
+     "encouragement": "¡Hiciste un excelente trabajo al encontrar la altura con Pitágoras, solo cuida los detalles finales de la fórmula!"
+    }
+   }
   },
   {
    "item": {
@@ -238,7 +492,50 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas calculado correctamente $\\cos(A) = 1/2$, pero confundiste el ángulo asociando $1/2$ con el seno de $30^\\circ$ en lugar del coseno de $60^\\circ$.",
+     "explanation_steps": [
+      "Aplicamos la ley de los cosenos relacionando los lados con el ángulo opuesto: $a^2 = b^2 + c^2 - 2bc \\cos(A)$.",
+      "Sustituimos las medidas conocidas: $7^2 = 5^2 + 8^2 - 2(5)(8) \\cos(A)$.",
+      "Calculamos las potencias y productos: $49 = 25 + 64 - 80 \\cos(A)$, que simplifica a $49 = 89 - 80 \\cos(A)$.",
+      "Despejamos $\\cos(A)$: $80 \\cos(A) = 89 - 49 = 40$, por lo que $\\cos(A) = \\frac{40}{80} = \\frac{1}{2}$.",
+      "Identificamos el ángulo notable: el ángulo cuyo coseno es $\\frac{1}{2}$ es $60^\\circ$."
+     ],
+     "tip": "Recuerda la pareja clave de ángulos notables: $\\cos(60^\\circ) = 1/2$ y $\\sin(30^\\circ) = 1/2$.",
+     "encouragement": "¡Hiciste un excelente procedimiento algebraicamenete, sigue practicando los valores trigonométricos!"
+    },
+    "B": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas despejado correctamente $\\cos(A) = 1/2$, pero confundiste para cuál ángulo notable el coseno vale $1/2$.",
+     "explanation_steps": [
+      "Usamos la Ley de los Cosenos: $a^2 = b^2 + c^2 - 2bc \\cos(A)$.",
+      "Sustituimos los lados $a=7$, $b=5$ y $c=8$: $7^2 = 5^2 + 8^2 - 2(5)(8) \\cos(A)$.",
+      "Elevamos al cuadrado y simplificamos: $49 = 25 + 64 - 80 \\cos(A)$, resultando en $49 = 89 - 80 \\cos(A)$.",
+      "Despejamos el coseno: $80 \\cos(A) = 89 - 49 = 40$, por lo que $\\cos(A) = 40/80 = 1/2$.",
+      "Identificamos el ángulo notable: el ángulo positivo menor a $180^\\circ$ cuyo coseno es $1/2$ es $60^\\circ$ (mientras que para $45^\\circ$ el coseno es $\\sqrt{2}/2$)."
+     ],
+     "tip": "Recuerda la tabla de ángulos notables: $\\cos(60^\\circ) = 1/2$ y $\\cos(45^\\circ) = \\sqrt{2}/2$.",
+     "encouragement": "¡Buen esfuerzo, estás aplicando de manera correcta las leyes trigonómetricas!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas tenido un pequeño desliz con los signos al despejar $\\cos(A)$, lo que te llevó a pensar que $\\cos(A) = -1/2$ en lugar de $1/2$.",
+     "explanation_steps": [
+      "Usamos la Ley de los Cosenos para relacionar los lados con el ángulo $A$: $a^2 = b^2 + c^2 - 2bc \\cos(A)$.",
+      "Sustituimos los datos del problema: $7^2 = 5^2 + 8^2 - 2(5)(8) \\cos(A)$.",
+      "Calculamos las potencias y multiplicaciones: $49 = 25 + 64 - 80 \\cos(A)$, que equivale a $49 = 89 - 80 \\cos(A)$.",
+      "Pasamos $-80 \\cos(A)$ sumando a la izquierda y $49$ restando a la derecha: $80 \\cos(A) = 89 - 49 = 40$. Por lo tanto, $\\cos(A) = \\frac{40}{80} = \\frac{1}{2}$.",
+      "Dado que $\\cos(A) = \\frac{1}{2}$ positivo, el ángulo agudo correspondiente es $A = 60^\\circ$ (recordemos que $\\cos(120^\\circ) = -\\frac{1}{2}$)."
+     ],
+     "tip": "Ten mucho cuidado con los signos al despejar para no confundir un coseno positivo (ángulo agudo) con uno negativo (ángulo obtuso).",
+     "encouragement": "¡Vas por muy buen camino, solo cuida esos pequeños detalles al despejar!"
+    }
+   }
   },
   {
    "item": {
@@ -274,17 +571,59 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas seguido el procedimiento correcto para hallar la cantidad de sacos, pero cometiste un pequeño error de cálculo en las multiplicaciones o en la suma final.",
+     "explanation_steps": [
+      "Determinamos la fracción vendida el segundo día: tras vender $\\frac{2}{5}$, queda $\\frac{3}{5}$. Se vende $\\frac{3}{4} \\times \\frac{3}{5} = \\frac{9}{20}$ del total.",
+      "Calculamos la fracción del tercer día: $1 - (\\frac{2}{5} + \\frac{9}{20}) = \\frac{3}{20}$ del total.",
+      "Hallamos el total de sacos: si $\\frac{3}{20}$ del total son 18 sacos, el total es $\\frac{18 \\times 20}{3} = 120$ sacos.",
+      "Calculamos el ingreso de cada día: Día 1 = $48 \\times 12 = 576$, Día 2 = $54 \\times 15 = 810$, Día 3 = $18 \\times 10 = 180$.",
+      "Sumamos los ingresos de los tres días: $576 + 810 + 180 = 1566$."
+     ],
+     "tip": "Al hacer operaciones combinadas con varios sumandos, revisa la suma columna por columna para evitar descuidos en las unidades.",
+     "encouragement": "¡Estuviste muy cerca de la respuesta correcta, sigue así!"
+    },
+    "C": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es probable que hayas considerado que el segundo día se vendió todo el sobrante de sacos en lugar de tomar únicamente los $3/4$ de lo que quedaba.",
+     "explanation_steps": [
+      "**Fracción del segundo día:** El primer día se vende $\\frac{2}{5}$ del total, por lo que queda $\\frac{3}{5}$. El segundo día se vende $\\frac{3}{4}$ de ese sobrante: $\\frac{3}{4} \\times \\frac{3}{5} = \\frac{9}{20}$ del total.",
+      "**Fracción del tercer día y total de sacos:** Lo que queda para el tercer día es $1 - \\left(\\frac{2}{5} + \\frac{9}{20}\\right) = \\frac{3}{20}$ del total. Si $\\frac{3}{20}$ del total son 18 sacos, entonces el total de sacos es $\\frac{18 \\times 20}{3} = 120$ sacos.",
+      "**Cantidad de sacos por día:** Día 1 = $\\frac{2}{5} \\times 120 = 48$ sacos. Día 2 = $\\frac{9}{20} \\times 120 = 54$ sacos. Día 3 = 18 sacos.",
+      "**Ingreso total:** Día 1 = $48 \\times 12 = 576$ USD. Día 2 = $54 \\times 15 = 810$ USD. Día 3 = $18 \\times 10 = 180$ USD. La suma es $576 + 810 + 180 = 1566$ USD."
+     ],
+     "tip": "Presta mucha atención a la frase 'de los que le quedaban' para aplicar la fracción sobre el resto y no asumir que se vendió todo el remanente.",
+     "encouragement": "¡Vas por excelente camino, sigue practicando para dominar estos planteamientos de fracciones!"
+    },
+    "D": {
+     "error_type": "reading",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas calculado la venta del segundo día considerando el $3/4$ del total original en lugar del $3/4$ de lo que le quedaba.",
+     "explanation_steps": [
+      "Primero, calculamos lo que queda tras el primer día: si se vendió $\\frac{2}{5}$ del total, le queda $\\frac{3}{5}$.",
+      "El segundo día vende $\\frac{3}{4}$ de lo que quedaba: $\\frac{3}{4} \\times \\frac{3}{5} = \\frac{9}{20}$ del total.",
+      "El tercer día le queda $1 - (\\frac{2}{5} + \\frac{9}{20}) = \\frac{3}{20}$ del total. Como esa fracción equivale a 18 sacos, el total de sacos es $\\frac{18 \\times 20}{3} = 120$.",
+      "Calculamos la cantidad de sacos vendidos cada día: el Día 1 vendió $\\frac{2}{5} \\times 120 = 48$ sacos; el Día 2 vendió $\\frac{9}{20} \\times 120 = 54$ sacos; el Día 3 vendió 18 sacos.",
+      "Multiplicamos cada cantidad por su precio y sumamos: $(48 \\times 12) + (54 \\times 15) + (18 \\times 10) = 576 + 810 + 180 = 1566$ USD."
+     ],
+     "tip": "Presta mucha atención a frases como 'de los que le quedaban', ya que indican que debes multiplicar la fracción por el remanente y no por el total.",
+     "encouragement": "¡Buen intento! Con un poco más de atención a la lectura resolverás estos problemas sin problema."
+    }
+   }
   },
   {
    "item": {
     "question": {
-     "stem": "Un comerciante prepara mezclas con dos tipos de café, A y B. Al mezclar 3 kg del tipo A con 2 kg del tipo B, obtiene una mezcla cuyo precio por kilogramo es de $18. Si mezcla 2 kg del tipo A con 3 kg del tipo B, el precio por kilogramo de la mezcla es de $16. ¿Cuál es el precio por kilogramo de una mezcla formada por 4 kg del tipo A y 1 kg del tipo B?",
+     "stem": "Un comerciante prepara mezclas con dos tipos de café, A y B. Al mezclar 3 kg del tipo A con 2 kg del tipo B, obtiene una mezcla cuyo precio por kilogramo es de 18 dólares. Si mezcla 2 kg del tipo A con 3 kg del tipo B, el precio por kilogramo de la mezcla es de 16 dólares. ¿Cuál es el precio por kilogramo de una mezcla formada por 4 kg del tipo A y 1 kg del tipo B?",
      "options": [
-      "$14",
-      "$18",
-      "$20",
-      "$22"
+      "14 dólares",
+      "18 dólares",
+      "20 dólares",
+      "22 dólares"
      ],
      "correct_option": "C",
      "solution_steps": [
@@ -293,7 +632,7 @@
       "La segunda mezcla pesa 5 kg y su costo total es $5 \\cdot 16 = 80$, por lo que $2x + 3y = 80$.",
       "Sumando ambas ecuaciones se obtiene $5x + 5y = 170 \\implies x + y = 34$. Restándolas se obtiene $x - y = 10$.",
       "Resolviendo este sistema simple, se llega a $x = 22$ y $y = 12$.",
-      "Para 4 kg del tipo A y 1 kg del tipo B, el precio por kilogramo es $\\frac{4(22) + 1(12)}{5} = \\frac{100}{5} = 20$. El precio es de $20."
+      "Para 4 kg del tipo A y 1 kg del tipo B, el precio por kilogramo es $\\frac{4(22) + 1(12)}{5} = \\frac{100}{5} = 20$. El precio es de 20 dólares."
      ],
      "topic": "algebra",
      "difficulty": 3
@@ -310,7 +649,49 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "reading",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas intercambiado las cantidades al final, calculando el precio para 1 kg del tipo A y 4 kg del tipo B en lugar de 4 kg del tipo A y 1 kg del tipo B.",
+     "explanation_steps": [
+      "Definimos $x$ como el precio por kg del café A e $y$ como el precio por kg del café B.",
+      "Para cada mezcla de 5 kg, multiplicamos el peso total por el precio promedio: $3x + 2y = 5 \\cdot 18 = 90$ y $2x + 3y = 5 \\cdot 16 = 80$.",
+      "Resolviendo el sistema de ecuaciones obtenemos que el precio por kg del café A es $x = 22$ y el del café B es $y = 12$.",
+      "Para 4 kg del tipo A y 1 kg del tipo B, el costo total es $4(22) + 1(12) = 88 + 12 = 100$.",
+      "Dividimos el costo total entre los 5 kg de la mezcla: $\\frac{100}{5} = 20$ por kilogramo."
+     ],
+     "tip": "Al terminar de resolver las variables, vuelve a leer la pregunta para asegurarte de asignar cada valor a la cantidad correcta.",
+     "encouragement": "¡Hiciste la parte más difícil al resolver el sistema, sigue con ese buen ritmo!"
+    },
+    "B": {
+     "error_type": "reading",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas seleccionado 18 por confundir la mezcla solicitada (4 kg de tipo A y 1 kg de tipo B) con la primera mezcla del enunciado (3 kg de tipo A y 2 kg de tipo B).",
+     "explanation_steps": [
+      "Define $x$ como el precio por kg de café A e $y$ como el precio por kg de café B.",
+      "Calcula el costo total de cada mezcla de 5 kg multiplicando el precio por kg por la cantidad: $3x + 2y = 5 \\cdot 18 = 90$ y $2x + 3y = 5 \\cdot 16 = 80$.",
+      "Resuelve el sistema de ecuaciones: sumando ambas ecuaciones obtienes $5x + 5y = 170$ (luego $x + y = 34$), y restándolas obtienes $x - y = 10$. De aquí se deduce que $x = 22$ e $y = 12$.",
+      "Calcula el costo total de la mezcla deseada (4 kg de A y 1 kg de B): $4(22) + 1(12) = 88 + 12 = 100$.",
+      "Divide el costo total entre los 5 kg de la mezcla para obtener el precio por kilogramo: $\\frac{100}{5} = 20$."
+     ],
+     "tip": "Asegúrate de releer la pregunta final para confirmar qué mezcla o cantidad te están pidiendo exactamente.",
+     "encouragement": "¡Buen intento, estás identificando muy bien las ecuaciones y con un poco más de atención lo lograrás perfecto!"
+    },
+    "D": {
+     "error_type": "reading",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas calculado correctamente el valor del kilogramo de café tipo A ($x = 22$), pero confundiste ese valor con la respuesta final que pedía el precio por kilogramo de la nueva mezcla.",
+     "explanation_steps": [
+      "Definimos $x$ como el precio por kg del café A y $y$ como el precio por kg del café B.",
+      "Planteamos el sistema con el costo total de cada mezcla de 5 kg: $3x + 2y = 90$ y $2x + 3y = 80$.",
+      "Resolvemos el sistema de ecuaciones para obtener $x = 22$ y $y = 12$.",
+      "Calculamos el precio por kg de la mezcla requerida (4 kg de A y 1 kg de B en un total de 5 kg): $\\frac{4(22) + 1(12)}{5} = \\frac{100}{5} = 20$."
+     ],
+     "tip": "Vuelve a leer la pregunta principal justo antes de marcar la opción para confirmar que estás respondiendo lo que te piden y no un dato intermedio.",
+     "encouragement": "¡Hiciste la parte más compleja del planteamiento y la resolución, felicidades por tu avance!"
+    }
+   }
   },
   {
    "item": {
@@ -343,7 +724,45 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "reading",
+     "mistake_path": "",
+     "diagnosis": "Calculaste correctamente el monto del descuento (54 soles), pero seleccionaste el valor del descuento en lugar del precio final que se paga.",
+     "explanation_steps": [
+      "Primero, identificamos el precio inicial de la chaqueta: 360 soles.",
+      "Luego, calculamos el monto del 15% de descuento: $360 \\times 0.15 = 54$ soles.",
+      "Como nos piden el precio final a pagar, restamos el descuento al precio original: $360 - 54 = 306$ soles.",
+      "Por lo tanto, el precio final de la chaqueta es 306 soles."
+     ],
+     "tip": "Lee con atención la pregunta final para asegurarte de si te piden el descuento o el valor a pagar.",
+     "encouragement": "¡Buen trabajo calculando el porcentaje! Solo un detalle de lectura, ¡sigue adelante!"
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Al parecer hiciste un pequeño desliz en la operación y calculaste un 10% de descuento ($36$ soles) en lugar del 15% ($54$ soles).",
+     "explanation_steps": [
+      "Identificamos el precio original ($360$ soles) y el porcentaje de descuento ($15\\%$).",
+      "Calculamos el monto exacto del descuento: $360 \\times 0{,}15 = 54$ soles.",
+      "Restamos el descuento del precio original para obtener el precio a pagar: $360 - 54 = 306$ soles."
+     ],
+     "tip": "Un truco fácil para hallar el 15% sin calculadora: calcula el 10% (corre la coma un lugar) y súmale su mitad (el 5%).",
+     "encouragement": "¡Sigue practicando, estás muy cerca de dominar los Porcentajes!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas calculado correctamente el 15% del precio, pero al final lo sumaste al precio original en lugar de restarlo.",
+     "explanation_steps": [
+      "Identificamos el precio inicial de la chaqueta, que es 360 soles.",
+      "Calculamos el valor del 15% de descuento multiplicando el precio inicial por 0.15: $360 \\times 0.15 = 54$ soles.",
+      "Un descuento siempre representa una rebaja o disminución del precio original, por lo que debemos restar: $360 - 54 = 306$ soles."
+     ],
+     "tip": "Recuerda que la palabra 'descuento' indica que debes restar ese monto al valor inicial.",
+     "encouragement": "¡Sigue practicando, estás muy cerca de dominar los ejercicios de porcentajes!"
+    }
+   }
   },
   {
    "item": {
@@ -378,7 +797,51 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Hola, parece que olvidaste cambiar el signo de las raíces al despejarlas de los factores. Al factorizar, buscamos números que multiplicados den $10$ y sumados $-7$, los cuales son $-2$ y $-5$.",
+     "explanation_steps": [
+      "Primero, analizamos la ecuación cuadrática $x^2 - 7x + 10 = 0$.",
+      "Buscamos dos números que multiplicados den $10$ positivo y sumados den $-7$. Estos números son $-2$ y $-5$, ya que $(-2)(-5) = 10$ y $(-2) + (-5) = -7$.",
+      "Escribimos la ecuación factorizada: $(x - 2)(x - 5) = 0$.",
+      "Igualamos cada factor a cero para encontrar los valores de $x$: $x - 2 = 0$ y $x - 5 = 0$.",
+      "Despejamos $x$ en ambas ecuaciones cambiando el signo, obteniendo $x = 2$ y $x = 5$.",
+      "Por lo tanto, el conjunto solución correcto es $\\{2, 5\\}$."
+     ],
+     "tip": "Recuerda que al igualar cada factor a cero, las soluciones tienen el signo opuesto al de los números dentro de los paréntesis.",
+     "encouragement": "¡No te desanimes, con un poco de práctica dominarás la factorización!"
+    },
+    "B": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Parece que tomaste directamente los números que acompañan a la ecuación (el $-7$ y el $10$) en lugar de encontrar los valores de $x$ que la satisfacen.",
+     "explanation_steps": [
+      "Identificamos la ecuación cuadrática: $x^2 - 7x + 10 = 0$.",
+      "Para factorizar, buscamos dos números que multiplicados den $+10$ y sumados den $-7$. Esos números son $-2$ y $-5$.",
+      "Escribimos la ecuación en su forma factorizada: $(x - 2)(x - 5) = 0$.",
+      "Igualamos cada factor a cero para despejar las soluciones: $x - 2 = 0 \\implies x = 2$, y $x - 5 = 0 \\implies x = 5$.",
+      "El conjunto solución está formado por las raíces encontradas: $\\{2, 5\\}$."
+     ],
+     "tip": "Recuerda que los coeficientes de la ecuación no son las soluciones; debes factorizar o usar la fórmula general.",
+     "encouragement": "¡Vas por buen camino, sigue practicando y verás cómo dominas este tema!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Probablemente buscaste dos números que al multiplicarse dieran 10 (como -10 y -1), pero no verificaste que su suma fuera igual al término medio, $-7$.",
+     "explanation_steps": [
+      "Queremos resolver la ecuación cuadrática $x^2 - 7x + 10 = 0$ buscando dos números que multiplicados den $+10$ y sumados den $-7$.",
+      "Los números correctos son $-2$ y $-5$, ya que $(-2) \\cdot (-5) = 10$ y $(-2) + (-5) = -7$.",
+      "Escribimos la ecuación factorizada como $(x - 2)(x - 5) = 0$.",
+      "Igualamos cada factor a cero para despejar las soluciones: $x - 2 = 0 \\implies x = 2$, y $x - 5 = 0 \\implies x = 5$.",
+      "El conjunto solución es $\\{2, 5\\}$."
+     ],
+     "tip": "Al factorizar $x^2 + bx + c = 0$, comprueba siempre que los dos números cumplan ambas condiciones: multiplicar $c$ y sumar $b$.",
+     "encouragement": "¡Sigue practicando, estás cada vez más cerca de dominar este tema!"
+    }
+   }
   },
   {
    "item": {
@@ -413,7 +876,50 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy posible que hayas restado directamente la medida de la hipotenusa y del cateto conocido ($15 - 9 = 6$). Recuerda que en los triángulos rectángulos las medidas no se restan de forma lineal, sino a través de sus cuadrados.",
+     "explanation_steps": [
+      "Identificamos los datos del problema: la hipotenusa mide $c = 15\\text{ cm}$ y uno de los catetos mide $a = 9\\text{ cm}$.",
+      "Aplicamos el teorema de Pitágoras: $a^2 + b^2 = c^2$.",
+      "Sustituimos los valores conocidos: $9^2 + b^2 = 15^2$, lo que nos da $81 + b^2 = 225$.",
+      "Despejamos $b^2$ restando $81$ a $225$: $b^2 = 225 - 81 = 144$.",
+      "Calculamos la raíz cuadrada para encontrar la medida del cateto: $b = \\sqrt{144} = 12\\text{ cm}$."
+     ],
+     "tip": "Recuerda elevar al cuadrado los lados antes de sumar o restar al usar el teorema de Pitágoras.",
+     "encouragement": "¡Sigue practicando, estás cada vez más cerca de dominar este tema!"
+    },
+    "B": {
+     "error_type": "calculation",
+     "mistake_path": "",
+     "diagnosis": "Es muy probable que hayas tenido un pequeño desliz al restar las potencias o te hayas confundido con otra terna pitagórica conocida como la 6-8-10.",
+     "explanation_steps": [
+      "Usamos el Teorema de Pitágoras: $a^2 + b^2 = c^2$, donde $c$ es la hipotenusa.",
+      "Sustituimos la hipotenusa ($15\\text{ cm}$) y el cateto conocido ($9\\text{ cm}$): $9^2 + b^2 = 15^2$.",
+      "Calculamos los cuadrados: $81 + b^2 = 225$.",
+      "Despejamos el cateto desconocido restando $81$: $b^2 = 225 - 81 = 144$.",
+      "Obtenemos la raíz cuadrada de $144$, lo que nos da $b = 12\\text{ cm}$."
+     ],
+     "tip": "Recuerda que la terna pitagórica base $3-4-5$ multiplicada por $3$ da como resultado los lados $9-12-15$.",
+     "encouragement": "¡Vas por muy buen camino, sigue practicando con entusiasmo!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "15 + 3 = 18",
+     "diagnosis": "Parece que sumaste la hipotenusa y el cateto en lugar de aplicar el teorema de Pitágoras con una resta.",
+     "explanation_steps": [
+      "Identificamos que en un triángulo rectángulo se cumple el teorema de Pitágoras: $a^2 + b^2 = c^2$.",
+      "Reemplazamos los valores que conocemos: el cateto $9^2$ y la hipotenusa $15^2$.",
+      "Elevamos al cuadrado ambos valores para obtener $81 + b^2 = 225$.",
+      "Despejamos el cateto desconocido restando $81$ de $225$, lo que nos da $144$.",
+      "Calculamos la raíz cuadrada de $144$, obteniendo como resultado final $12\\text{ cm}$."
+     ],
+     "tip": "Recuerda que para hallar un cateto siempre debes restar el cuadrado de la hipotenusa menos el cuadrado del otro cateto.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando!"
+    }
+   }
   },
   {
    "item": {
@@ -447,7 +953,983 @@
     },
     "source": "generated"
    },
-   "tutor_feedback": {}
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Es muy común confundir los valores de las razones trigonométricas para $30°$ y $60°$. Probablemente pensaste que el seno de $30°$ era $\\frac{\\sqrt{3}}{2}$ en lugar de $\\frac{1}{2}$.",
+     "explanation_steps": [
+      "Despejamos la función trigonométrica en la ecuación: $2\\sin(x) = \\sqrt{3}$, por lo que $\\sin(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Recordamos las razones trigonométricas de ángulos notables: sabemos que $\\sin(30°) = \\frac{1}{2}$ y $\\sin(60°) = \\frac{\\sqrt{3}}{2}$.",
+      "Buscamos la menor solución positiva, así que elegimos el ángulo en el primer cuadrante cuyo seno sea $\\frac{\\sqrt{3}}{2}$, el cual es $60°$."
+     ],
+     "tip": "Recuerda que en el primer cuadrante el seno crece con el ángulo: $\\sin(60°)$ es más grande que $\\sin(30°)$, por lo que a $60°$ le corresponde $\\frac{\\sqrt{3}}{2}$.",
+     "encouragement": "¡Vas por excelente camino, sigue practicando los ángulos notables!"
+    },
+    "B": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Parece que confundiste el valor del ángulo notable para $\\frac{\\root{3}}{2}$ con el de $\\frac{\\root{2}}{2}$ que corresponde a 45°.",
+     "explanation_steps": [
+      "Primero, despejamos el seno en la ecuación dada: $\\sin(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Recordamos los valores de las razones trigonométricas para los ángulos notables del primer cuadrante.",
+      "El seno de 30° es $\\frac{1}{2}$, el seno de 45° es $\\frac{\\sqrt{2}}{2}$ y el seno de 60° es $\\frac{\\sqrt{3}}{2}$.",
+      "Por lo tanto, el ángulo cuya seno es $\\frac{\\sqrt{3}}{2}$ es exactamente 60°."
+     ],
+     "tip": "Memoriza la tabla de ángulos notables (30°, 45° y 60°) relacionando cada seno con su respectiva raíz en el numerador.",
+     "encouragement": "¡Vas por buen camino, sigue practicando!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Parece que confundiste el ángulo del primer cuadrante con el del segundo, eligiendo 120° en lugar de buscar la menor solución positiva.",
+     "explanation_steps": [
+      "Primero, despejamos el seno en la ecuación: $\\sin(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Sabemos que el valor positivo de $\\frac{\\sqrt{3}}{2}$ para el seno se encuentra en el primer y en el segundo cuadrante.",
+      "El ángulo notable en el primer cuadrante cuyo seno es $\\frac{\\sqrt{3}}{2}$ es 60°.",
+      "Como el enunciado nos pide la *menor* solución positiva, debemos tomar el ángulo del primer cuadrante, que es 60°."
+     ],
+     "tip": "Recuerda que la menor solución positiva de un valor trigonométrico positivo siempre se encuentra en el primer cuadrante.",
+     "encouragement": "Vas por buen camino, ¡sigamos practicando para afianzar los ángulos notables!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Un comerciante fija el precio de lista de un artículo aumentando su costo en un 40%. Al momento de venderlo, aplica un descuento del 20% sobre dicho precio de lista. Si al final obtuvo una ganancia de 144 dólares, ¿cuál fue el costo del artículo?",
+     "options": [
+      "720 dólares",
+      "1000 dólares",
+      "1200 dólares",
+      "1440 dólares"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Sea $C$ el costo original del artículo. El precio de lista con el aumento del 40% es $P_L = 1.40C$.",
+      "Al aplicar un descuento del 20% sobre el precio de lista, el precio de venta es $P_V = 0.80 \\times 1.40C = 1.12C$.",
+      "La ganancia neta es la diferencia entre el precio de venta y el costo: $G = P_V - C = 1.12C - C = 0.12C$.",
+      "Sustituyendo el valor de la ganancia obtenida: $0.12C = 144$, por lo que $C = \\frac{144}{0.12} = 1200$.",
+      "El costo inicial del artículo fue de 1200 dólares."
+     ],
+     "topic": "arithmetic",
+     "difficulty": 2
+    },
+    "subtopic": "percentages",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "skipped",
+    "verification": {
+     "verifier_option": "C",
+     "verifier_reasoning": "Sea C el costo. El precio de lista es 1.40*C. Con el descuento del 20%, el precio de venta es 0.80 * 1.40 * C = 1.12*C. La ganancia es 1.12*C - C = 0.12*C. Como 0.12*C = 144, entonces C = 144 / 0.12 = 1200.",
+     "answer_expression": "1200",
+     "math_detail": "options are not all numeric"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "144 / 0.20 = 720",
+     "diagnosis": "Parece que calculaste la ganancia usando directamente el 20% del descuento en lugar de hallar primero el precio de venta final.",
+     "explanation_steps": [
+      "Definimos el costo del artículo como $C$. El precio de lista con el 40% de aumento es $1.40C$.",
+      "Al aplicar un descuento del 20% al precio de lista, el precio de venta real es $0.80 \\times 1.40C = 1.12C$.",
+      "La ganancia es la diferencia entre el precio de venta y el costo original: $1.12C - C = 0.12C$.",
+      "Igualamos esta ganancia a los 144 dólares dados: $0.12C = 144$.",
+      "Despejamos el costo dividiendo $144 / 0.12$, lo que nos da $1200$ dólares."
+     ],
+     "tip": "Cuando tengas aumentos y descuentos sucesivos, encadena los factores multiplicativos antes de calcular la ganancia.",
+     "encouragement": "¡Vas por buen camino, practica un poco más con los porcentajes encadenados y lo dominarás!"
+    },
+    "B": {
+     "error_type": "calculation",
+     "mistake_path": "144 / 0.144 = 1000",
+     "diagnosis": "Parece que al calcular el porcentaje final dividiste entre un valor incorrecto o confundiste los decimales, llegando a 1000.",
+     "explanation_steps": [
+      "Definimos el costo del artículo como $C$. El precio de lista con el aumento del 40% es $1.40C$.",
+      "Aplicamos el descuento del 20% sobre el precio de lista, obteniendo el precio de venta: $0.80 \\times 1.40C = 1.12C$.",
+      "La ganancia es la diferencia entre el precio de venta y el costo original: $1.12C - C = 0.12C$.",
+      "Igualamos esta ganancia a los 144 dólares dados por el problema: $0.12C = 144$.",
+      "Despejamos el costo dividiendo $144$ entre $0.12$, lo que nos da $1200$ dólares."
+     ],
+     "tip": "Multiplica con cuidado los factores decimales sucesivos para obtener el porcentaje neto correcto antes de despejar.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y verás grandes resultados!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "144 / 0.10 = 1440",
+     "diagnosis": "Parece que calculaste la ganancia considerando un 10% en lugar del 12% real al dividir 144 entre 0.10, lo que te llevó a 1440.",
+     "explanation_steps": [
+      "Definimos el costo original del artículo como $C$.",
+      "El precio de lista se obtiene aumentando el costo en un 40%, es decir, $1.40C$.",
+      "El precio de venta incluye un descuento del 20% sobre el precio de lista, resultando en $0.80 \\times 1.40C = 1.12C$.",
+      "La ganancia es la diferencia entre el precio de venta y el costo: $1.12C - C = 0.12C$.",
+      "Igualamos esta ganancia a 144 y despejamos $C$: $C = \\frac{144}{0.12} = 1200$ dólares."
+     ],
+     "tip": "Multiplica con calma los porcentajes sucesivos (1.40 por 0.80) para obtener el factor final correcto antes de despejar.",
+     "encouragement": "Vas por buen camino, solo afina los detalles con los decimales."
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Si $a + b = 5$ y $a^2 + b^2 = 17$, ¿cuál es el valor de $a^3 + b^3$?",
+     "options": [
+      "55",
+      "65",
+      "85",
+      "105"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Elevamos al cuadrado la igualdad $a + b = 5$: $(a + b)^2 = a^2 + 2ab + b^2 = 25$.",
+      "Reemplazamos $a^2 + b^2 = 17$ para despejar el producto $ab$: $17 + 2ab = 25 \\implies 2ab = 8 \\implies ab = 4$.",
+      "Utilizamos la identidad para la suma de cubos: $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$.",
+      "Sustituimos los valores conocidos: $a^3 + b^3 = 5(17 - 4) = 5(13) = 65$."
+     ],
+     "topic": "algebra",
+     "difficulty": 2
+    },
+    "subtopic": "factoring and algebraic identities",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "De (a+b)^2 = a^2 + b^2 + 2ab obtenemos 25 = 17 + 2ab, por lo que ab = 4. Luego, usando a^3 + b^3 = (a+b)(a^2 - ab + b^2), tenemos 5 * (17 - 4) = 5 * 13 = 65.",
+     "answer_expression": "65",
+     "math_detail": "value 65 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "5 \\times 11 = 55",
+     "diagnosis": "Parece que multiplicaste 5 por 11 en lugar de 13 al final del cálculo.",
+     "explanation_steps": [
+      "Primero encontramos el valor de $ab$ usando el binomio al cuadrado: $(a+b)^2 = a^2 + 2ab + b^2$.",
+      "Sustituimos $5^2 = 17 + 2ab$, lo que nos da $25 - 17 = 8$, de donde $ab = 4$.",
+      "Recordamos la identidad notable para la suma de cubos: $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$.",
+      "Sustituimos los valores conocidos: $5 \\cdot (17 - 4)$.",
+      "Calculamos el resultado final: $5 \\cdot 13 = 65$."
+     ],
+     "tip": "Revisa siempre las operaciones aritméticas básicas al final de cada paso para no cometer tropiezos.",
+     "encouragement": "Vas por muy buen camino, solo hay que afinar los últimos detalles."
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "5 \\times 17 = 85",
+     "diagnosis": "Parece que multiplicaste directamente $5 \\times 17$ al final sin restar el valor de $ab$ dentro del paréntesis.",
+     "explanation_steps": [
+      "Primero, encontramos el valor del producto $ab$ elevando al cuadrado la suma $(a + b)^2 = 25$, lo que nos da $ab = 4$.",
+      "Recordamos la identidad algebraica para la suma de cubos: $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$.",
+      "Sustituimos los valores conocidos en la fórmula: $(5)(17 - 4)$.",
+      "Calculamos la resta dentro del paréntesis: $17 - 4 = 13$.",
+      "Finalmente, multiplicamos $5 \\times 13 = 65$."
+     ],
+     "tip": "Recuerda usar la identidad completa de la suma de cubos que incluye al producto $ab$, en lugar de multiplicar directamente los datos dados.",
+     "encouragement": "Vas por buen camino, ¡solo cuida los detalles al aplicar las identidades algebraicas!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "5 * 21 = 105",
+     "diagnosis": "Parece que multiplicaste por un valor incorrecto al final, llegando a 105 en lugar de usar la resta correcta en el paréntesis.",
+     "explanation_steps": [
+      "Primero encontramos el valor de $ab$ usando el binomio al cuadrado: $(a+b)^2 = a^2 + 2ab + b^2$.",
+      "Sustituimos los datos conocidos: $5^2 = 17 + 2ab$, lo que nos da $25 = 17 + 2ab$.",
+      "Despejamos el producto y obtenemos $2ab = 8$, es decir, $ab = 4$.",
+      "Recordamos la identidad de la suma de cubos: $a^3 + b^3 = (a + b)(a^2 - ab + b^2)$.",
+      "Sustituimos los valores finales: $5(17 - 4) = 5(13) = 65$."
+     ],
+     "tip": "Escribe cada paso de las identidades algebraicas con calma para no confundir los signos ni las operaciones.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y verás que cada vez es más fácil!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "En un triángulo $ABC$, el segmento $DE$ es paralelo al lado $BC$, con $D$ ubicado en el lado $AB$ y $E$ en el lado $AC$. Se sabe que $AD = 6\\text{ cm}$ y $DB = 4\\text{ cm}$. Si el área del cuadrilátero $BDEC$ es de $32\\text{ cm}^2$, ¿cuál es el área del triángulo $ADE$?",
+     "options": [
+      "18 cm²",
+      "24 cm²",
+      "36 cm²",
+      "48 cm²"
+     ],
+     "correct_option": "A",
+     "solution_steps": [
+      "Dado que $DE \\parallel BC$, los triángulos $ADE$ y $ABC$ son semejantes.",
+      "Calculamos la longitud del lado $AB$: $AB = AD + DB = 6\\text{ cm} + 4\\text{ cm} = 10\\text{ cm}$.",
+      "La razón de semejanza entre los lados de $ADE$ y $ABC$ es $k = \\frac{AD}{AB} = \\frac{6}{10} = \\frac{3}{5}$.",
+      "La razón entre las áreas de dos triángulos semejantes es el cuadrado de la razón de semejanza: $\\frac{\\text{Área}(ADE)}{\\text{Área}(ABC)} = \\left(\\frac{3}{5}\\right)^2 = \\frac{9}{25}$.",
+      "El área del cuadrilátero $BDEC$ corresponde a la diferencia de áreas: $\\text{Área}(BDEC) = \\text{Área}(ABC) - \\text{Área}(ADE)$. Representando las áreas en términos de una constante $m$, se tiene $\\text{Área}(ADE) = 9m$ y $\\text{Área}(ABC) = 25m$, por lo que $\\text{Área}(BDEC) = 16m = 32\\text{ cm}^2$.",
+      "Despejando $m = 2$, el área del triángulo $ADE$ es $9 \\times 2 = 18\\text{ cm}^2$."
+     ],
+     "topic": "geometry",
+     "difficulty": 2
+    },
+    "subtopic": "similar triangles",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "A",
+     "verifier_reasoning": "Since DE is parallel to BC, triangles ADE and ABC are similar. AD = 6 and AB = AD + DB = 6 + 4 = 10, so the similarity ratio is 6/10 = 3/5. The ratio of areas is (3/5)^2 = 9/25. Thus Area(BDEC) / Area(ABC) = 1 - 9/25 = 16/25, giving Area(ABC) = 32 * 25 / 16 = 50 cm^2. Therefore Area(ADE) = 50 - 32 = 18 cm^2.",
+     "answer_expression": "18",
+     "math_detail": "value 18 matches A"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "B": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Parece que confundiste la relación directa entre el área del cuadrilátero y la razón de las áreas de los triángulos semejantes.",
+     "explanation_steps": [
+      "Primero, calculamos el lado total $AB = 6 + 4 = 10\\text{ cm}$.",
+      "La razón de semejanza entre los lados del triángulo menor $ADE$ y el mayor $ABC$ es $k = \\frac{6}{10} = \\frac{3}{5}$.",
+      "La razón entre sus áreas es el cuadrado de la razón de semejanza, es decir, $\\frac{9}{25}$.",
+      "Si el área del triángulo $ADE$ es $9m$, el área del triángulo total $ABC$ es $25m$.",
+      "El cuadrilátero $BDEC$ tiene un área de $25m - 9m = 16m$, lo que equivale a $32\\text{ cm}^2$, dando $m = 2$.",
+      "Por lo tanto, el área de $ADE$ es $9 \\times 2 = 18\\text{ cm}^2$."
+     ],
+     "tip": "Recuerda que la razón de las áreas de figuras semejantes es el cuadrado de la razón de sus lados.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás la semejanza de triángulos!"
+    },
+    "C": {
+     "error_type": "concept",
+     "mistake_path": "32 + 4 = 36",
+     "diagnosis": "Parece que operaste directamente con los datos de los segmentos o sumaste el área del cuadrilátero con algún otro valor sin considerar la relación de proporcionalidad de las áreas.",
+     "explanation_steps": [
+      "Primero encontramos el lado total del triángulo $ABC$, que es $AB = 6 + 4 = 10\\text{ cm}$.",
+      "La razón de semejanza entre el triángulo pequeño $ADE$ y el triángulo grande $ABC$ es $\\frac{6}{10} = \\frac{3}{5}$.",
+      "Como las áreas de figuras semejantes están en la razón del cuadrado de la escala, la relación de las áreas es $\\left(\\frac{3}{5}\\right)^2 = \\frac{9}{25}$.",
+      "Si llamamos al área del triángulo $ADE$ igual a $9m$ y la de $ABC$ igual a $25m$, el área del cuadrilátero $BDEC$ es la diferencia: $25m - 9m = 16m$.",
+      "Igualamos $16m = 32\\text{ cm}^2$ para obtener $m = 2$, y multiplicamos para hallar el área de $ADE$: $9 \\times 2 = 18\\text{ cm}^2$."
+     ],
+     "tip": "Recuerda que la razón entre las áreas de dos triángulos semejantes es el cuadrado de la razón de sus lados, no la misma razón lineal.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás la semejanza de triángulos!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "32 + 16 = 48",
+     "diagnosis": "Parece que operaste con los valores de las áreas sumando el área del cuadrilátero directamente sin usar la relación proporcional entre los triángulos semejantes.",
+     "explanation_steps": [
+      "Primero encontramos la longitud total del lado $AB$ sumando $AD + DB = 6 + 4 = 10\\text{ cm}$.",
+      "La razón de semejanza entre el triángulo pequeño $ADE$ y el triángulo grande $ABC$ es $\\frac{AD}{AB} = \\frac{6}{10} = \\frac{3}{5}$.",
+      "La razón entre sus áreas es el cuadrado de la razón de semejanza, es decir, $\\left(\\frac{3}{5}\\right)^2 = \\frac{9}{25}$.",
+      "Esto significa que si el área de $ADE$ es $9m$, el área total de $ABC$ es $25m$.",
+      "El área del cuadrilátero $BDEC$ es la diferencia entre el triángulo grande y el pequeño: $25m - 9m = 16m = 32\\text{ cm}^2$, de donde $m = 2$.",
+      "Finalmente, el área del triángulo $ADE$ es $9 \\times 2 = 18\\text{ cm}^2$."
+     ],
+     "tip": "Recuerda que en figuras semejantes, la relación entre sus áreas no es lineal, sino el cuadrado de la razón de sus lados.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás la semejanza de triángulos!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Calcula el valor numérico de la siguiente expresión trigonométrica:\n\n$$E = \\frac{4\\cos(60^\\circ) + \\sqrt{3}\\cot(30^\\circ)}{\\sec^2(45^\\circ) + \\tan(45^\\circ)}$$",
+     "options": [
+      "4/3",
+      "5/3",
+      "5/2",
+      "2"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Se determinan los valores de las razones trigonométricas para los ángulos notables involucrados: $\\cos(60^\\circ) = \\frac{1}{2}$, $\\cot(30^\\circ) = \\sqrt{3}$, $\\sec(45^\\circ) = \\sqrt{2}$ y $\\tan(45^\\circ) = 1$.",
+      "Se calcula el valor del numerador: $4\\cos(60^\\circ) + \\sqrt{3}\\cot(30^\\circ) = 4\\left(\\frac{1}{2}\\right) + \\sqrt{3}(\\sqrt{3}) = 2 + 3 = 5$.",
+      "Se calcula el valor del denominador: $\\sec^2(45^\\circ) + \\tan(45^\\circ) = (\\sqrt{2})^2 + 1 = 2 + 1 = 3$.",
+      "Se divide el numerador entre el denominador: $E = \\frac{5}{3}$."
+     ],
+     "topic": "trigonometry",
+     "difficulty": 2
+    },
+    "subtopic": "values at notable angles",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "cos(60 deg) = 1/2, so 4*cos(60 deg) = 2. cot(30 deg) = sqrt(3), so sqrt(3)*cot(30 deg) = 3. Numerator = 2 + 3 = 5. sec(45 deg) = sqrt(2), so sec^2(45 deg) = 2. tan(45 deg) = 1. Denominator = 2 + 1 = 3. Thus E = 5/3.",
+     "answer_expression": "5/3",
+     "math_detail": "value 1.66667 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "4 / 3",
+     "diagnosis": "Parece que cometiste un pequeño error al operar en el numerador o al simplificar la fracción final.",
+     "explanation_steps": [
+      "Primero, identificamos los valores de los ángulos notables: $\\cos(60^\\circ) = \\frac{1}{2}$, $\\cot(30^\\circ) = \\sqrt{3}$, $\\sec(45^\\circ) = \\sqrt{2}$ y $\\tan(45^\\circ) = 1$.",
+      "Sustituimos estos valores en el numerador: $4\\left(\\frac{1}{2}\\right) + \\sqrt{3}(\\sqrt{3}) = 2 + 3 = 5$.",
+      "Luego, sustituimos en el denominador: $(\\sqrt{2})^2 + 1 = 2 + 1 = 3$.",
+      "Finalmente, dividimos el numerador entre el denominador para obtener $\\frac{5}{3}$."
+     ],
+     "tip": "Escribe cada valor trigonométrico con calma y resuelve las operaciones paso a paso antes de armar la fracción final.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y verás que cada vez dominas mejor la trigonometría!"
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "3 / 2 + 1 = 5 / 2",
+     "diagnosis": "Parece que obtuviste 5 en el numerador y 2 en el denominador al calcular la expresión, dividiendo 5 entre 2 en lugar de 3.",
+     "explanation_steps": [
+      "Identificamos los valores de las razones trigonométricas notables: $\\cos(60^\\circ) = \\frac{1}{2}$, $\\cot(30^\\circ) = \\sqrt{3}$, $\\sec(45^\\circ) = \\sqrt{2}$ y $\\tan(45^\\circ) = 1$.",
+      "Sustituimos estos valores en el numerador: $4\\left(\\frac{1}{2}\\right) + \\sqrt{3}(\\sqrt{3}) = 2 + 3 = 5$.",
+      "Sustituimos los valores en el denominador y elevamos al cuadrado: $(\\sqrt{2})^2 + 1 = 2 + 1 = 3$.",
+      "Finalmente, dividimos el numerador entre el denominador obtenido, lo que nos da $\\frac{5}{3}$."
+     ],
+     "tip": "Verifica con calma cada operación del denominador antes de realizar la división final.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás la trigonometría!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "6 / 3 = 2",
+     "diagnosis": "Parece que obtuviste un numerador de 6 por error en alguna operación antes de dividir entre 3, lo que te dio 6 dividido en 3 igual a 2.",
+     "explanation_steps": [
+      "Identificamos los valores de las razones trigonométricas notables: $\\cos(60^\\circ) = \\frac{1}{2}$, $\\cot(30^\\circ) = \\sqrt{3}$, $\\sec(45^\\circ) = \\sqrt{2}$ y $\\tan(45^\\circ) = 1$.",
+      "Sustituimos estos valores en el numerador: $4\\left(\\frac{1}{2}\\right) + \\sqrt{3}(\\sqrt{3}) = 2 + 3 = 5$.",
+      "Sustituimos los valores en el denominador: $(\\sqrt{2})^2 + 1 = 2 + 1 = 3$.",
+      "Finalmente, dividimos el numerador entre el denominador para obtener la fracción correcta: $\\frac{5}{3}$."
+     ],
+     "tip": "Sustituye cada razón trigonométrica con calma y resuelve las multiplicaciones del numerador paso a paso.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás la trigonometría!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "El producto de dos números enteros positivos es 3024 y la suma de su mínimo común múltiplo (MCM) y su máximo común divisor (MCD) es 264. Si ninguno de los dos números es múltiplo del otro, ¿cuál es la diferencia positiva entre ambos números?",
+     "options": [
+      "4",
+      "48",
+      "84",
+      "240"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Se sabe que para dos enteros positivos $A$ y $B$, el producto de su MCM y su MCD es igual al producto de los números: $\\text{MCM} \\cdot \\text{MCD} = 3024$. Además, $\\text{MCM} + \\text{MCD} = 264$.",
+      "Planteamos la ecuación cuadrática cuyas raíces son el MCM y el MCD: $t^2 - 264t + 3024 = 0$. El discriminante es $\\Delta = 264^2 - 4(3024) = 69696 - 12096 = 57600$, cuya raíz cuadrada es 240. Por ende, los valores son $t = \\frac{264 \\pm 240}{2}$, resultando $\\text{MCM} = 252$ y $\\text{MCD} = 12$.",
+      "Expresamos los números en función de su MCD: $A = 12p$ y $B = 12q$, con $p$ y $q$ primos entre sí (coprimos). De la relación del MCM, tenemos que $12pq = 252$, por lo que $p \\cdot q = 21$.",
+      "Los pares de divisores de 21 son $(21, 1)$ y $(7, 3)$. Si se toma $(21, 1)$, uno de los números sería múltiplo del otro, lo cual se descarta por el enunciado. Por lo tanto, los factores deben ser $p = 7$ y $q = 3$.",
+      "Los números son $A = 12 \\cdot 7 = 84$ y $B = 12 \\cdot 3 = 36$. La diferencia positiva entre ambos es $84 - 36 = 48$."
+     ],
+     "topic": "arithmetic",
+     "difficulty": 3
+    },
+    "subtopic": "LCM and GCD",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "Sea d = MCD(a, b) y m = MCM(a, b). Sabemos que d*m = a*b = 3024 y m + d = 264. Resolviendo x^2 - 264x + 3024 = 0 obtenemos m = 252 y d = 12. Entonces a = 12x, b = 12y con mcd(x, y) = 1 y x*y = 252/12 = 21. Como ninguno es múltiplo del otro, x, y > 1, luego {x, y} = {3, 7}. Los números son 36 y 84, cuya diferencia positiva es 84 - 36 = 48.",
+     "answer_expression": "48",
+     "math_detail": "value 48 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Parece que confundiste el proceso para hallar los números a partir de su MCM y su MCD. Recuerda que la diferencia no sale de restar directamente los valores iniciales sino de encontrar primero cada número usando el máximo común divisor.",
+     "explanation_steps": [
+      "Primero, recordamos que el producto del MCM y el MCD de dos números es igual al producto de los números mismos: $\\text{MCM} \\cdot \\text{MCD} = 3024$.",
+      "Con la suma dada ($\\text{MCM} + \\text{MCD} = 264$), planteamos una ecuación para hallar que el MCM es 252 y el MCD es 12.",
+      "Escribimos los números como $A = 12p$ y $B = 12q$, donde $p$ y $q$ son coprimos. Su producto es $p \\cdot q = 252 / 12 = 21$.",
+      "Los factores posibles de 21 son $(21, 1)$ y $(7, 3)$. Como el enunciado dice que ninguno es múltiplo del otro, descartamos el primer par y nos quedamos con $7$ y $3$.",
+      "Calculamos los números: $A = 12 \\cdot 7 = 84$ y $B = 12 \\cdot 3 = 36$.",
+      "Finalmente, restamos ambos números para hallar la diferencia positiva: $84 - 36 = 48$."
+     ],
+     "tip": "Cuando conozcas el MCM y el MCD, expresa siempre los números como múltiplos de su MCD para simplificar el problema.",
+     "encouragement": "¡Tú puedes lograrlo, cada ejercicio te acerca más a tu meta!"
+    },
+    "C": {
+     "error_type": "reading",
+     "mistake_path": "84 - 0 = 84",
+     "diagnosis": "Parece que confundiste el valor de uno de los números calculados con la diferencia positiva entre ambos al finalizar el problema.",
+     "explanation_steps": [
+      "Recuerda que el producto de dos números es igual al producto de su MCM y su MCD.",
+      "Planteamos el sistema con la suma y el producto del MCM y MCD para hallar que $\\text{MCM} = 252$ y $\\text{MCD} = 12$.",
+      "Escribimos los números como $A = 12p$ y $B = 12q$, donde $p$ y $q$ son coprimos cuyo producto es $21$.",
+      "Descartando el par $(21, 1)$ porque un número sería múltiplo del otro, nos quedamos con $p = 7$ y $q = 3$.",
+      "Calculamos los números reales: $A = 12 \\cdot 7 = 84$ y $B = 12 \\cdot 3 = 36$.",
+      "Finalmente, restamos ambos números para hallar su diferencia positiva: $84 - 36 = 48$."
+     ],
+     "tip": "Lee de nuevo la pregunta antes de marcar tu respuesta para asegurarte de que respondes exactamente lo que se pide, como la diferencia y no uno de los valores individuales.",
+     "encouragement": "Vas por buen camino, ¡cada ejercicio te fortalece para el examen!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "264 - 24 = 240",
+     "diagnosis": "Parece que tomaste el valor de la raíz cuadrada del discriminante (240) o realizaste una operación directa en lugar de calcular las raíces de la ecuación con la fórmula general.",
+     "explanation_steps": [
+      "Recuerda que para dos números el producto del MCM y el MCD es igual al producto de los números, es decir, 3024.",
+      "Planteamos un sistema donde la suma es 264 y el producto es 3024, lo que genera la ecuación $t^2 - 264t + 3024 = 0$.",
+      "Calculamos las raíces de esta ecuación usando la fórmula general, obteniendo que el MCM es 252 y el MCD es 12.",
+      "Escribimos los números como $12p$ y $12q$ donde $p$ y $q$ son coprimos, y su producto es $252 / 12 = 21$.",
+      "Como no son múltiplos entre sí, los factores de 21 deben ser 7 y 3, darnos los números 84 y 36.",
+      "Finalmente, la diferencia positiva entre ambos es $84 - 36 = 48$."
+     ],
+     "tip": "Cuando calcules el discriminante y su raíz en una ecuación cuadrática, recuerda terminar de aplicar la fórmula para hallar los valores individuales en lugar de usar la raíz directamente.",
+     "encouragement": "Vas por buen camino, ¡cada ejercicio te fortalece para el examen!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "Sea $f$ una función real definida para todo $x \\notin \\{0, 1\\}$ que satisface la relación\n$$2f(x) + f\\left(\\frac{1}{1-x}\\right) = 3x$$\n¿Cuál es el valor de $f(2)$?",
+     "options": [
+      "2",
+      "5/2",
+      "7/2",
+      "4"
+     ],
+     "correct_option": "C",
+     "solution_steps": [
+      "Evaluamos la relación en $x = 2$: puesto que $\\frac{1}{1 - 2} = -1$, se obtiene $2f(2) + f(-1) = 6$ (Ecuación 1).",
+      "Evaluamos en $x = -1$: puesto que $\\frac{1}{1 - (-1)} = \\frac{1}{2}$, se obtiene $2f(-1) + f\\left(\\frac{1}{2}\\right) = -3$ (Ecuación 2).",
+      "Evaluamos en $x = \\frac{1}{2}$: puesto que $\\frac{1}{1 - 1/2} = 2$, se obtiene $2f\\left(\\frac{1}{2}\\right) + f(2) = \\frac{3}{2}$ (Ecuación 3).",
+      "Multiplicamos la Ecuación 2 por 2 y le restamos la Ecuación 3 para eliminar $f\\left(\\frac{1}{2}\\right)$: $4f(-1) - f(2) = 2(-3) - \\frac{3}{2} = -\\frac{15}{2}$.",
+      "De la Ecuación 1 despejamos $f(-1) = 6 - 2f(2)$ y sustituimos: $4(6 - 2f(2)) - f(2) = -\\frac{15}{2} \\implies 24 - 9f(2) = -\\frac{15}{2}$.",
+      "Despejamos $f(2)$: $9f(2) = 24 + \\frac{15}{2} = \\frac{63}{2}$, de donde $f(2) = \\frac{63}{18} = \\frac{7}{2}$."
+     ],
+     "topic": "algebra",
+     "difficulty": 3
+    },
+    "subtopic": "functions and their values",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "C",
+     "verifier_reasoning": "Substitute x = 2 to get 2f(2) + f(-1) = 6. Substitute x = -1 to get 2f(-1) + f(1/2) = -3. Substitute x = 1/2 to get 2f(1/2) + f(2) = 3/2. From the first two equations, f(-1) = 6 - 2f(2) and f(1/2) = -3 - 2f(-1) = 4f(2) - 15. Substituting into the third gives 2(4f(2) - 15) + f(2) = 3/2, so 9f(2) = 63/2 and f(2) = 7/2.",
+     "answer_expression": "7/2",
+     "math_detail": "value 3.5 matches C"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Parece que tuviste dificultades al armar el sistema de ecuaciones con las evaluaciones sucesivas necesarias para despejar $f(2)$.",
+     "explanation_steps": [
+      "Evaluamos la ecuación original en tres puntos clave formando un ciclo: $x = 2$, $x = -1$ y $x = \\frac{1}{2}$.",
+      "Al sustituir $x = 2$, obtenemos la primera ecuación: $2f(2) + f(-1) = 6$.",
+      "Al sustituir $x = -1$ y $x = \\frac{1}{2}$, obtenemos otras dos ecuaciones que relacionan $f(-1)$ y $f\\left(\\frac{1}{2}\\right)$ con $f(2)$.",
+      "Resolvemos el sistema de tres ecuaciones con tres incógnitas mediante sustitución o reducción.",
+      "Finalmente, despejamos $f(2)$ para obtener el valor correcto de $\\frac{7}{2}$."
+     ],
+     "tip": "En funciones con argumentos iterados como $\\frac{1}{1-x}$, evalúa la función en cadena hasta que los términos se repitan o formen un ciclo.",
+     "encouragement": "¡Tú puedes lograrlo, los problemas de funciones por recurrencia requieren práctica pero cada vez se vuelven más claros!"
+    },
+    "B": {
+     "error_type": "calculation",
+     "mistake_path": "24 + 15/2 = 63/2",
+     "diagnosis": "Parece que cometiste un pequeño desliz aritmético al sumar las fracciones o al despejar el valor final de $f(2)$.",
+     "explanation_steps": [
+      "Evaluamos la ecuación original en tres valores cíclicos: $x = 2$, $x = -1$ y $x = 1/2$.",
+      "Esto nos genera un sistema de tres ecuaciones con tres incógnitas: $f(2)$, $f(-1)$ y $f(1/2)$.",
+      "Expresamos $f(-1)$ en función de $f(2)$ usando la primera ecuación: $f(-1) = 6 - 2f(2)$.",
+      "Combinamos las otras ecuaciones para eliminar $f(1/2)$ y sustituimos la expresión anterior.",
+      "Al resolver la ecuación resultante, obtenemos $9f(2) = 63/2$, lo que nos da $f(2) = 7/2$."
+     ],
+     "tip": "Haz cada paso del despeje algebraico con calma y verifica las operaciones con fracciones para no perder el signo o el denominador.",
+     "encouragement": "Vas por un excelente camino, ¡sigue practicando con confianza!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "63 / 16",
+     "diagnosis": "Parece que tuviste un pequeño desliz en las operaciones con fracciones al despejar el valor final de $f(2)$.",
+     "explanation_steps": [
+      "Evaluamos la ecuación original para tres valores relacionados: $x = 2$, $x = -1$ y $x = 1/2$.",
+      "Esto nos genera un sistema de tres ecuaciones con tres incógnitas: $f(2)$, $f(-1)$ y $f(1/2)$.",
+      "Utilizamos sustitución o reducción para eliminar dos de las incógnitas y dejar todo en función de $f(2)$.",
+      "Al resolver la ecuación resultante, obtenemos $9f(2) = 63/2$.",
+      "Dividimos entre 9 para despejar $f(2)$, lo que nos da $7/2$."
+     ],
+     "tip": "Haz cada paso del despeje con calma y escribe todas las fracciones con cuidado para evitar errores aritméticos al final.",
+     "encouragement": "Vas por buen camino, ¡cada ejercicio te fortalece para el examen!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "En un sector circular de radio $R = 18$ cm y ángulo central de $60^\\circ$, se inscribe una circunferencia tangente al arco circular y a los dos radios que delimitan el sector. ¿Cuál es el área de la región del sector que queda fuera de la circunferencia inscrita?",
+     "options": [
+      "12π cm²",
+      "18π cm²",
+      "24π cm²",
+      "36π cm²"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Sea $O$ el centro del sector circular y $C$ el centro de la circunferencia inscrita de radio $r$. Por simetría, $C$ se ubica sobre la bisectriz del ángulo central de $60^\\circ$, formando un ángulo de $30^\\circ$ con cada radio.",
+      "Al trazar el segmento perpendicular desde $C$ a uno de los radios del sector, se forma un triángulo rectángulo notable de $30^\\circ$ y $60^\\circ$, donde $\\sin(30^\\circ) = \\frac{r}{OC} = \\frac{1}{2}$, por lo que $OC = 2r$.",
+      "La distancia desde $O$ hasta el punto de tangencia con el arco es el radio del sector: $R = OC + r = 2r + r = 3r$. Como $R = 18$ cm, se deduce que $3r = 18$, de donde $r = 6$ cm.",
+      "El área del sector circular es $A_{\\text{sector}} = \\frac{60^\\circ}{360^\\circ} \\pi R^2 = \\frac{1}{6} \\pi (18)^2 = \\frac{324\\pi}{6} = 54\\pi$ cm².",
+      "El área de la circunferencia inscrita es $A_{\\text{círculo}} = \\pi r^2 = \\pi (6)^2 = 36\\pi$ cm².",
+      "El área de la región que queda fuera de la circunferencia es $A = A_{\\text{sector}} - A_{\\text{círculo}} = 54\\pi - 36\\pi = 18\\pi$ cm²."
+     ],
+     "topic": "geometry",
+     "difficulty": 3
+    },
+    "subtopic": "circles: arc length, area, sectors",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "Area del sector: (60/360) * pi * 18^2 = 54*pi cm^2. Para la circunferencia inscrita de radio r, la distancia del centro al vertice es 18 - r y el semiangulo es 30 grados. Entonces sen(30) = r / (18 - r) => 1/2 = r / (18 - r) => r = 6 cm. Area del circulo inscrito: pi * 6^2 = 36*pi cm^2. Area buscada: 54*pi - 36*pi = 18*pi cm^2.",
+     "answer_expression": "18*pi",
+     "math_detail": "value 56.5487 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "54\\pi - 36\\pi = 12\\pi",
+     "diagnosis": "Parece que tuviste un pequeño desliz al restar las áreas, calculando $54\\pi - 36\\pi = 12\\pi$ en lugar del resultado correcto.",
+     "explanation_steps": [
+      "Primero hallamos el radio de la circunferencia inscrita relacionando el radio del sector con el triángulo rectángulo notable de $30^\\circ$ y $60^\\circ$, obteniendo $r = 6$ cm.",
+      "Calculamos el área del sector circular con la fórmula $\\frac{\\alpha}{360^\\circ} \\pi R^2$, lo que nos da $54\\pi$ cm².",
+      "Calculamos el área de la circunferencia inscrita con $\\pi r^2$, resultando en $36\\pi$ cm².",
+      "Restamos ambas áreas para encontrar la región exterior: $54\\pi - 36\\pi = 18\\pi$ cm²."
+     ],
+     "tip": "Verifica siempre las operaciones aritméticas básicas al final de problemas largos para evitar confusiones de última hora.",
+     "encouragement": "¡Vas por buen camino, continúa practicando y afinarás cada detalle!"
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "54\\pi - 30\\pi = 24\\pi",
+     "diagnosis": "Parece que cometiste un pequeño desliz al restar las áreas o al calcular el área del círculo inscrito.",
+     "explanation_steps": [
+      "Primero encontramos el radio del círculo inscrito relacionándolo con el radio del sector: $R = 3r$, por lo que $r = 6$ cm.",
+      "Calculamos el área del sector circular completo, que es $\\frac{1}{6}$ de un círculo de radio 18, resultando en $54\\pi$ cm².",
+      "Calculamos el área de la circunferencia inscrita usando su radio $r = 6$, lo que da $36\\pi$ cm².",
+      "Finalmente, restamos ambas áreas: $54\\pi - 36\\pi = 18\\pi$ cm²."
+     ],
+     "tip": "Verifica cada operación de resta con cuidado al trabajar con expresiones que incluyen a pi.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "54\\pi - 18\\pi = 36\\pi",
+     "diagnosis": "Parece que confundiste el área del círculo inscrito con la respuesta final, o calculaste directamente el área del círculo como $36\\pi$ y la seleccionaste por error. Recuerda que debes restar el área del círculo al área total del sector.",
+     "explanation_steps": [
+      "Primero encontramos el radio del sector circular, que es $R = 18$ cm, y su ángulo central es $60^\\circ$.",
+      "Calculamos el área total del sector circular usando la fórmula $\\frac{\\theta}{360^\\circ} \\pi R^2$, lo que nos da $\\frac{1}{6} \\pi (18)^2 = 54\\pi$ cm$^2$.",
+      "Determinamos el radio $r$ de la circunferencia inscrita utilizando el triángulo rectángulo notable formado por la bisectriz, obteniendo que $R = 3r$, por lo tanto $r = 6$ cm.",
+      "Calculamos el área de la circunferencia inscrita como $\\pi r^2 = \\pi (6)^2 = 36\\pi$ cm$^2$.",
+      "Finalmente, restamos el área del círculo al área del sector: $54\\pi - 36\\pi = 18\\pi$ cm$^2$."
+     ],
+     "tip": "Identifica claramente qué representa cada valor calculado antes de marcar la opción final.",
+     "encouragement": "¡Vas por buen camino, sigue practicando problemas de geometría!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "¿Cuál es la suma de todas las soluciones de la ecuación $\\cos(3x) + \\cos(x) = \\sin(2x)$ en el intervalo $[0, \\pi]$?",
+     "options": [
+      "π",
+      "3π/2",
+      "2π",
+      "2π/3"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Aplicamos la identidad de suma a producto en el lado izquierdo: $\\cos(3x) + \\cos(x) = 2\\cos(2x)\\cos(x)$, y la identidad del ángulo doble en el lado derecho: $\\sin(2x) = 2\\sin(x)\\cos(x)$.",
+      "Reescribimos la ecuación e igualamos a cero: $2\\cos(2x)\\cos(x) - 2\\sin(x)\\cos(x) = 0 \\implies 2\\cos(x)[\\cos(2x) - \\sin(x)] = 0$.",
+      "Del primer factor, $\\cos(x) = 0$, obtenemos la solución $x = \\pi/2$ en el intervalo $[0, \\pi]$.",
+      "Del segundo factor, usamos $\\cos(2x) = 1 - 2\\sin^2(x)$ para obtener $1 - 2\\sin^2(x) - \\sin(x) = 0$, que equivale a $2\\sin^2(x) + \\sin(x) - 1 = 0$. Al factorizar resulta $(2\\sin(x) - 1)(\\sin(x) + 1) = 0$.",
+      "Para $\\sin(x) = 1/2$ en $[0, \\pi]$, las soluciones son $x = \\pi/6$ y $x = 5\\pi/6$. La ecuación $\\sin(x) = -1$ no tiene soluciones en este intervalo, ya que el seno es no negativo en $[0, \\pi]$.",
+      "Sumamos las tres soluciones encontradas: $\\pi/6 + \\pi/2 + 5\\pi/6 = 3\\pi/2$."
+     ],
+     "topic": "trigonometry",
+     "difficulty": 3
+    },
+    "subtopic": "simple trigonometric equations",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "Usamos la identidad de suma a producto: cos(3x) + cos(x) = 2cos(2x)cos(x). La ecuación queda 2cos(2x)cos(x) = 2sen(x)cos(x), es decir, 2cos(x)(cos(2x) - sen(x)) = 0. Si cos(x) = 0 en [0, π], obtenemos x = π/2. Si cos(2x) = sen(x), entonces 1 - 2sen²(x) = sen(x), o (2sen(x) - 1)(sen(x) + 1) = 0. En [0, π], sen(x) = 1/2 da x = π/6 y x = 5π/6, mientras que sen(x) = -1 no tiene soluciones. La suma de las tres soluciones distintas es π/2 + π/6 + 5π/6 = 3π/2.",
+     "answer_expression": "3*pi/2",
+     "math_detail": "value 4.71239 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "pi/6 + 5\n6 = pi",
+     "diagnosis": "Parece que al sumar los valores en lugar de considerar todas las soluciones encontraste una suma parcial como pi. Revisemos juntos cada una de las soluciones en el intervalo.",
+     "explanation_steps": [
+      "Primero usamos identidades trigonométricas para transformar la ecuación en una multiplicación igual a cero: $2\\cos(x)[\\cos(2x) - \\sin(x)] = 0$.",
+      "Igualando el primer factor a cero, $\\cos(x) = 0$, obtenemos la primera solución en el intervalo $[0, \\pi]$ que es $x = \\pi/2$.",
+      "Usando la identidad del ángulo doble en el segundo factor llegamos a la ecuación cuadrática $2\\sin^2(x) + \\sin(x) - 1 = 0$.",
+      "Al factorizar esta ecuación obtenemos $(2\\sin(x) - 1)(\\sin(x) + 1) = 0$.",
+      "De aquí salen las otras dos soluciones para el seno positivo en $[0, \\pi]$: $x = \\pi/6$ y $x = 5\\pi/6$.",
+      "Finalmente sumamos todas las soluciones encontradas: $\\pi/6 + \\pi/2 + 5\\pi/6 = 3\\pi/2$."
+     ],
+     "tip": "No olvides verificar cada factor por separado al resolver ecuaciones trigonométricas mediante factorización.",
+     "encouragement": "¡Vas por excelente camino, cada ejercicio de trigonometría te fortalece para el examen!"
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "pi/6 + pi/2 + 5pi/6 + pi/3 = 2pi",
+     "diagnosis": "Parece que cometiste un pequeño error al sumar las fracciones o incluiste una solución adicional al final.",
+     "explanation_steps": [
+      "Usamos identidades trigonométricas para transformar la ecuación en una multiplicación igual a cero: $2\\theta(x)[\\theta(2x) - \\theta(x)] = 0$.",
+      "Analizamos el primer factor igualándolo a cero, lo que nos da la solución $x = \\frac{\\pi}{2}$ dentro del intervalo $[0, \\pi]$.",
+      "Del segundo factor obtenemos una ecuación cuadrática en seno: $2\\sin^2(x) + \\sin(x) - 1 = 0$.",
+      "Al resolver la cuadrática, encontramos los valores $\\sin(x) = \\frac{1}{2}$ y $\\sin(x) = -1$.",
+      "En el intervalo $[0, \\pi]$, la ecuación $\\sin(x) = \\frac{1}{2}$ nos da $x = \\frac{\\pi}{6}$ y $x = \\frac{5\\pi}{6}$, mientras que $\\sin(x) = -1$ no tiene soluciones.",
+      "Finalmente, sumamos las soluciones correctas: $\\frac{\\pi}{6} + \\frac{\\pi}{2} + \\frac{5\\pi}{6} = \\frac{3\\pi}{2}$."
+     ],
+     "tip": "Suma tus ángulos paso a paso buscando un denominador común y verifica que cada solución pertenezca estrictamente al intervalo dado.",
+     "encouragement": "¡Vas muy bien, sigue practicando y dominarás las ecuaciones trigonométricas!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "pi/6 + pi/6 = 2pi/3",
+     "diagnosis": "Parece que al sumar los ángulos obtuviste 2pi/3 en lugar de considerar todas las soluciones correctas en el intervalo. ¡Vamos a repasar cómo sumarlas!",
+     "explanation_steps": [
+      "Primero, transformamos la ecuación usando identidades trigonométricas para llegar a $2\\cos(x)[\\cos(2x) - \\sin(x)] = 0$.",
+      "De aquí salen dos partes: cuando $\\cos(x) = 0$ y cuando $\\cos(2x) = \\sin(x)$.",
+      "Las soluciones encontradas en el intervalo $[0, \\pi]$ son $x = \\pi/6$, $x = \\pi/2$ y $x = 5\\pi/6$.",
+      "Finalmente, sumamos todas las soluciones: $\\pi/6 + \\pi/2 + 5\\pi/6$.",
+      "Al unificar denominadores nos queda $\\pi/6 + 3\\pi/6 + 5\\pi/6 = 9\\pi/6$, que simplificado da $3\\pi/2$."
+     ],
+     "tip": "Suma siempre todas las soluciones obtenidas en el intervalo dado con un mismo denominador para no equivocarte.",
+     "encouragement": "Vas por buen camino, ¡la práctica hace al maestro!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "¿Cuál es el valor simplificado de la expresión $\\dfrac{2^5 \\cdot 4^2}{8^2}$?",
+     "options": [
+      "4",
+      "8",
+      "16",
+      "2"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Expresamos las bases en términos de potencias de 2: $4 = 2^2$ y $8 = 2^3$.",
+      "Sustituimos en la expresión: $\\dfrac{2^5 \\cdot (2^2)^2}{(2^3)^2}$.",
+      "Aplicamos la propiedad de potencia de una potencia: $\\dfrac{2^5 \\cdot 2^4}{2^6}$.",
+      "Multiplicamos potencias de igual base en el numerador sumando exponentes: $\\dfrac{2^{5+4}}{2^6} = \\dfrac{2^9}{2^6}$.",
+      "Dividimos potencias de igual base restando los exponentes: $2^{9-6} = 2^3 = 8$."
+     ],
+     "topic": "arithmetic",
+     "difficulty": 1
+    },
+    "subtopic": "powers and roots",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "Express all bases as powers of 2: 4^2 = (2^2)^2 = 2^4 and 8^2 = (2^3)^2 = 2^6. The numerator is 2^5 * 2^4 = 2^9. Dividing by the denominator gives 2^9 / 2^6 = 2^(9-6) = 2^3 = 8.",
+     "answer_expression": "8",
+     "math_detail": "value 8 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "2^(9 - 6) = 2^3 = 8, pero al restar los exponentes te equivocaste y calculaste 2^(9 - 7) = 2^2 = 4",
+     "diagnosis": "Parece que cometiste un pequeño descuido al restar los exponentes en la división final, obteniendo 2 al cuadrado en lugar de 2 al cubo.",
+     "explanation_steps": [
+      "Primero, expresamos todos los números con la misma base, que en este caso es el 2.",
+      "Sabemos que $4 = 2^2$ y que $8 = 2^3$.",
+      "Sustituimos estas potencias en la expresión original para que quede todo en base 2: $\\dfrac{2^5 \\cdot (2^2)^2}{(2^3)^2}$.",
+      "Aplicamos la propiedad de potencia de una potencia multiplicando los exponentes: $\\dfrac{2^5 \\cdot 2^4}{2^6}$.",
+      "En el numerador sumamos los exponentes porque se están multiplicando: $\\dfrac{2^9}{2^6}$.",
+      "Finalmente, restamos el exponente de abajo del de arriba: $9 - 6 = 3$, lo que nos da $2^3 = 8$."
+     ],
+     "tip": "Haz las operaciones de suma y resta de exponentes con calma y verifica la operación final antes de marcar tu respuesta.",
+     "encouragement": "Vas por muy buen camino, solo necesitas revisar bien las últimas operaciones."
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "9 - 6 = 3, pero al calcular el resultado final olvidaste restar bien o simplificaste como 2^4 = 16",
+     "diagnosis": "Parece que al final de la división de potencias restaste mal los exponentes o confundiste el resultado de $2^3$ con 16.",
+     "explanation_steps": [
+      "Primero, expresamos todos los números con la misma base, que en este caso es 2: $4 = 2^2$ y $8 = 2^3$.",
+      "Sustituimos estas potencias en la expresión original para que quede con base 2: $\\dfrac{2^5 \\cdot (2^2)^2}{(2^3)^2}$.",
+      "Aplicamos la propiedad de potencia de una potencia multiplicando los exponentes: $\\dfrac{2^5 \\cdot 2^4}{2^6}$.",
+      "En el numerador, multiplicamos sumando los exponentes: $2^{5+4} = 2^9$, obteniendo $\\dfrac{2^9}{2^6}$.",
+      "Finalmente, dividimos restando los exponentes: $2^{9-6} = 2^3$, y sabemos que $2 \\cdot 2 \\cdot 2 = 8$."
+     ],
+     "tip": "Recuerda que al dividir potencias de igual base se restan los exponentes, y calcula cada potencia con calma.",
+     "encouragement": "Vas por buen camino, ¡sigamos practicando para dominar las potencias!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "9 - 6 = 3, pero al restar los exponentes cometiste un error o simplificaste mal obteniendo 2^1 = 2",
+     "diagnosis": "Parece que llegaste al exponente 9 en el numerador y 6 en el denominador, pero al hacer la resta final obtuviste 2 en lugar de 8.",
+     "explanation_steps": [
+      "Primero, expresamos todos los números con la misma base, que en este caso es el 2.",
+      "Sabemos que $4 = 2^2$ y $8 = 2^3$, por lo que la expresión queda como $\\dfrac{2^5 \\cdot (2^2)^2}{(2^3)^2}$.",
+      "Aplicamos la propiedad de potencia de una potencia multiplicando los exponentes: $\\dfrac{2^5 \\cdot 2^4}{2^6}$.",
+      "En el numerador, multiplicamos potencias de igual base sumando los exponentes: $5 + 4 = 9$, obteniendo $\\dfrac{2^9}{2^6}$.",
+      "Finalmente, dividimos potencias de igual base restando los exponentes: $9 - 6 = 3$, lo que nos da $2^3 = 8$."
+     ],
+     "tip": "Al dividir potencias de igual base, recuerda restar con cuidado el exponente del denominador al del numerador.",
+     "encouragement": "¡Vas muy bien, solo afina los últimos cálculos y lo lograrás!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "¿Cuál es el valor de $x$ en el siguiente sistema de ecuaciones lineales?\n\n$$\\begin{cases} 2x + y = 11 \\\\ x - y = 1 \\end{cases}$$",
+     "options": [
+      "3",
+      "4",
+      "5",
+      "7"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Se suman miembro a miembro ambas ecuaciones para eliminar la incógnita $y$: $(2x + y) + (x - y) = 11 + 1$.",
+      "Se simplifican los términos semejantes: $3x = 12$.",
+      "Se despeja $x$ dividiendo entre 3: $x = \\frac{12}{3} = 4$. Por lo tanto, el valor correcto es 4."
+     ],
+     "topic": "algebra",
+     "difficulty": 1
+    },
+    "subtopic": "systems of two linear equations",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "Sumando ambas ecuaciones: (2x + y) + (x - y) = 11 + 1, lo que da 3x = 12. Dividiendo entre 3 se obtiene x = 4. Comprobando: y = 4 - 1 = 3, y 2(4) + 3 = 11.",
+     "answer_expression": "4",
+     "math_detail": "value 4 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "12 / 4 = 3",
+     "diagnosis": "Parece que al final cometiste un pequeño desliz al dividir y calculaste 12 ÷ 4 en lugar de 12 ÷ 3.",
+     "explanation_steps": [
+      "Tenemos el sistema con las ecuaciones $2x + y = 11$ y $x - y = 1$.",
+      "Podemos usar el método de reducción sumando ambas ecuaciones verticalmente.",
+      "Al sumar, la variable $y$ se elimina porque $+y$ y $-y$ dan cero.",
+      "Nos queda la ecuación simple $3x = 12$.",
+      "Finalmente, despejamos $x$ dividiendo 12 entre 3, lo que nos da $x = 4$."
+     ],
+     "tip": "Revisa siempre el último paso del despeje asegurándote de usar el coeficiente correcto como divisor.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás los sistemas de ecuaciones!"
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "15 / 3 = 5",
+     "diagnosis": "Parece que al sumar las ecuaciones obtuviste 15 en lugar de 12 al lado derecho, lo que te llevó a dividir 15 entre 3 para obtener 5.",
+     "explanation_steps": [
+      "Analizamos el sistema de ecuaciones: $2x + y = 11$ y $x - y = 1$.",
+      "Utilizamos el método de reducción sumando ambas ecuaciones verticalmente.",
+      "Al sumar las $y$, estas se cancelan ($y - y = 0$).",
+      "Sumamos las $x$: $2x + x = 3x$.",
+      "Sumamos los términos independientes: $11 + 1 = 12$.",
+      "Despejamos $x$ dividiendo $12$ entre $3$, lo que nos da $x = 4$."
+     ],
+     "tip": "Suma con cuidado los términos independientes y verifica siempre tu resultado sustituyendo el valor de $x$ en la ecuación original.",
+     "encouragement": "¡Vas por buen camino, sigue practicando!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "11 + 1 = 12; 12 - 5 = 7",
+     "diagnosis": "Parece que cometiste un desliz al sumar o despejar los valores, obteniendo 7 en lugar de 4 al final del proceso.",
+     "explanation_steps": [
+      "Primero, tenemos el sistema con las ecuaciones $2x + y = 11$ y $x - y = 1$.",
+      "Podemos usar el método de reducción sumando ambas ecuaciones directamente para eliminar la variable $y$.",
+      "Al sumar $(2x + y) + (x - y)$, las $y$ se cancelan y obtenemos $3x$ del lado izquierdo.",
+      "Del lado derecho sumamos los valores: $11 + 1 = 12$, lo que nos deja la ecuación $3x = 12$.",
+      "Finalmente, despejamos $x$ dividiendo $12$ entre $3$, lo que nos da como resultado $x = 4$."
+     ],
+     "tip": "Siempre verifica tu valor sustituyéndolo en ambas ecuaciones originales para comprobar que se cumplan las igualdades.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás los sistemas de ecuaciones!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "En un triángulo rectángulo, la hipotenusa mide 5 cm y el cateto adyacente al ángulo agudo $\\alpha$ mide 4 cm. ¿Cuál es el valor de $\\sin(\\alpha)$?",
+     "options": [
+      "4/5",
+      "3/5",
+      "3/4",
+      "4/3"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Se calcula el cateto opuesto ($c_o$) al ángulo $\\alpha$ mediante el teorema de Pitágoras: $c_o = \\sqrt{5^2 - 4^2} = \\sqrt{25 - 16} = \\sqrt{9} = 3\\text{ cm}$.",
+      "Se aplica la definición de la razón seno: $\\sin(\\alpha) = \\frac{\\text{cateto opuesto}}{\\text{hipotenusa}}$.",
+      "Se sustituyen los valores correspondientes: $\\sin(\\alpha) = \\frac{3}{5}$, por lo que la opción correcta es 3/5."
+     ],
+     "topic": "trigonometry",
+     "difficulty": 1
+    },
+    "subtopic": "trigonometric ratios in right triangles",
+    "generator_model": "gemini-3.8-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "En un triangulo rectangulo, hipotenusa c = 5 y cateto adyacente b = 4. Por el teorema de Pitagoras, el cateto opuesto es a = sqrt(5^2 - 4^2) = sqrt(25 - 16) = 3. Por definicion, sin(alpha) = cateto opuesto / hipotenusa = 3/5.",
+     "answer_expression": "3/5",
+     "math_detail": "value 0.6 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "concept",
+     "mistake_path": "4/5",
+     "diagnosis": "Parece que confundiste el seno con el coseno al usar el cateto adyacente en lugar de calcular y usar el cateto opuesto.",
+     "explanation_steps": [
+      "Identificamos los datos del triángulo rectángulo: la hipotenusa mide $5$ cm y el cateto adyacente al ángulo $\\alpha$ mide $4$ cm.",
+      "Para hallar el cateto opuesto, aplicamos el teorema de Pitágoras: $c_o = \\sqrt{5^2 - 4^2} = \\sqrt{25 - 16} = \\sqrt{9} = 3$ cm.",
+      "Recordamos que la razón trigonométrica del seno se define como el cateto opuesto dividido entre la hipotenusa.",
+      "Sustituimos los valores correctos para obtener $\\sin(\\alpha) = \\frac{3}{5}$."
+     ],
+     "tip": "Recuerda que el seno usa el cateto opuesto y el coseno usa el cateto adyacente.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando!"
+    },
+    "C": {
+     "error_type": "concept",
+     "mistake_path": "tan(alpha) = 3 / 4",
+     "diagnosis": "Parece que confundiste la razón del seno con la de la tangente, usando el cateto opuesto entre el cateto adyacente en lugar de entre la hipotenusa.",
+     "explanation_steps": [
+      "Identificamos que en el triángulo rectángulo tenemos la hipotenusa igual a 5 cm y el cateto adyacente a 4 cm.",
+      "Para hallar el seno de $\\alpha$, necesitamos primero encontrar la medida del cateto opuesto utilizando el teorema de Pitágoras.",
+      "Calculamos el cateto opuesto como $c_o = \\sqrt{5^2 - 4^2} = \\sqrt{25 - 16} = \\sqrt{9} = 3$ cm.",
+      "Recordamos que el seno de un ángulo agudo se define como el cateto opuesto dividido por la hipotenusa.",
+      "Sustituimos los valores correctos para obtener $\\sin(\\alpha) = \\frac{3}{5}$."
+     ],
+     "tip": "Recuerda las definiciones básicas: el seno es opuesto sobre hipotenusa, y el coseno es adyacente sobre hipotenusa.",
+     "encouragement": "Vas por buen camino, ¡sigamos practicando para afianzar estos conceptos!"
+    },
+    "D": {
+     "error_type": "concept",
+     "mistake_path": "4 / 3",
+     "diagnosis": "Parece que confundiste la razón trigonométrica del seno con otra función o invertiste los lados al dividir el cateto adyacente entre el cateto opuesto.",
+     "explanation_steps": [
+      "Identificamos los datos del problema: la hipotenusa mide $5$ cm y el cateto adyacente mide $4$ cm.",
+      "Para calcular el seno de un ángulo, necesitamos el cateto opuesto y la hipotenusa.",
+      "Aplicamos el teorema de Pitágoras para encontrar el cateto opuesto: $\\sqrt{5^2 - 4^2} = \\sqrt{9} = 3$ cm.",
+      "Recordamos que el seno de un ángulo es la razón entre el cateto opuesto y la hipotenusa.",
+      "Sustituimos los valores correctos para obtener $\\sin(\\alpha) = \\frac{3}{5}$."
+     ],
+     "tip": "Recuerda que el seno es opuesto sobre hipotenusa, el coseno es adyacente sobre hipotenusa y la tangente es opuesto sobre adyacente.",
+     "encouragement": "¡Tú puedes lograrlo, sigue practicando con entusiasmo!"
+    }
+   }
+  },
+  {
+   "item": {
+    "question": {
+     "stem": "En una función de teatro se vendieron 150 entradas en total. El precio de una entrada para adulto fue de 20 dólares y el de una entrada para niño fue de 12 dólares. Si la recaudación total fue de 2280 dólares, ¿cuántas entradas para adulto se vendieron?",
+     "options": [
+      "90",
+      "60",
+      "75",
+      "80"
+     ],
+     "correct_option": "B",
+     "solution_steps": [
+      "Definir las variables: sea $x$ la cantidad de entradas para adulto e $y$ la cantidad de entradas para niño.",
+      "Plantear el sistema de ecuaciones a partir del enunciado: $x + y = 150$ y $20x + 12y = 2280$.",
+      "Multiplicar la primera ecuación por 12 para igualar los coeficientes de $y$: $12x + 12y = 1800$.",
+      "Restar la ecuación resultante a la segunda ecuación: $(20x + 12y) - (12x + 12y) = 2280 - 1800$, lo que simplifica a $8x = 480$.",
+      "Despejar $x$: $x = 480 / 8 = 60$. Por lo tanto, se vendieron 60 entradas para adulto."
+     ],
+     "topic": "algebra",
+     "difficulty": 2
+    },
+    "subtopic": "systems of two linear equations",
+    "generator_model": "gemini-3.5-flash",
+    "verifier_model": "gemini-4-hydrogen",
+    "math_check": "passed",
+    "verification": {
+     "verifier_option": "B",
+     "verifier_reasoning": "Sea a el numero de entradas de adulto y n el de nino. Tenemos a + n = 150 y 20a + 12n = 2280. Sustituyendo n = 150 - a: 20a + 12(150 - a) = 2280. Entonces 8a + 1800 = 2280, lo que da 8a = 480 y a = 60. Comprobacion: 60(20) + 90(12) = 1200 + 1080 = 2280.",
+     "answer_expression": "60",
+     "math_detail": "value 60 matches B"
+    },
+    "source": "generated"
+   },
+   "tutor_feedback": {
+    "A": {
+     "error_type": "calculation",
+     "mistake_path": "480 / 8 = 90",
+     "diagnosis": "Parece que cometiste un pequeño desliz al dividir 480 entre 8 y obtuviste 90 en lugar de 60.",
+     "explanation_steps": [
+      "Definimos las variables para el número de entradas de adulto ($x$) y de niño ($y$).",
+      "Planteamos el sistema: $x + y = 150$ y $20x + 12y = 2280$.",
+      "Multiplicamos la primera ecuación por 12 para eliminar $y$: $12x + 12y = 1800$.",
+      "Restamos esta nueva ecuación de la segunda: $8x = 480$.",
+      "Al despejar $x$, dividimos $480$ entre $8$, lo que nos da $60$ entradas de adulto."
+     ],
+     "tip": "Vuelve a verificar tus divisiones finales para asegurarte de que los cálculos coincidan con el despeje.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando sistemas de ecuaciones!"
+    },
+    "C": {
+     "error_type": "calculation",
+     "mistake_path": "150 / 2 = 75",
+     "diagnosis": "Parece que asumiste que se vendió exactamente la mitad de las entradas de cada tipo al calcular 150 / 2 = 75, sin considerar los precios diferentes.",
+     "explanation_steps": [
+      "Definimos $x$ como las entradas de adulto e $y$ como las de niño, sabiendo que $x + y = 150$.",
+      "Planteamos la ecuación de recaudación total: $20x + 12y = 2280$.",
+      "Multiplicamos la primera ecuación por 12 para obtener $12x + 12y = 1800$.",
+      "Restamos esta nueva ecuación de la de recaudación para eliminar $y$: $8x = 480$.",
+      "Despejamos $x$ dividiendo $480 / 8$, lo que nos da 60 entradas de adulto."
+     ],
+     "tip": "Cuando los precios de los elementos son distintos, no dividas la cantidad total en partes iguales; usa un sistema de ecuaciones.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando sistemas de ecuaciones!"
+    },
+    "D": {
+     "error_type": "calculation",
+     "mistake_path": "480 / 6 = 80",
+     "diagnosis": "Parece que al despejar la incógnita dividiste 480 entre 6 en lugar de entre 8.",
+     "explanation_steps": [
+      "Definimos las variables: $x$ para las entradas de adulto e $y$ para las de niño.",
+      "Planteamos el sistema con las ecuaciones $x + y = 150$ y $20x + 12y = 2280$.",
+      "Igualamos el coeficiente de $y$ multiplicando la primera ecuación por 12, obteniendo $12x + 12y = 1800$.",
+      "Restamos esta nueva ecuación de la segunda para eliminar $y$, lo que nos da $8x = 480$.",
+      "Despejamos $x$ dividiendo correctamente 480 entre 8, lo que resulta en $60$."
+     ],
+     "tip": "Revisa con atención cada división al finalizar el despeje de una ecuación.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando sistemas de ecuaciones!"
+    }
+   }
   }
  ]
 }

@@ -167,10 +167,14 @@ def _redteam(report) -> None:
     with st.expander("Ver ejemplos de preguntas saboteadas", icon=":material/bug_report:"):
         for case in examples:
             verdict = "✅ Detectada" if case.caught else "⚠️ No detectada"
-            st.markdown(
-                f"**{verdict}** · cambiamos {case.change.replace('->', '→')} · "
-                f"respuesta guardada: {case.key}, el Verificador eligió: {case.verifier_option}"
-            )
+            if case.reason == "ill_posed":
+                finding = "el Verificador avisó que la pregunta no tiene una única opción correcta"
+            else:
+                finding = (
+                    f"respuesta guardada: {case.key}, el Verificador eligió: {case.verifier_option}"
+                )
+            change = case.change.replace("->", "→")
+            st.markdown(f"**{verdict}** · cambiamos {change} · {finding}")
             st.markdown(f"> {case.stem}")
             st.caption(case.verifier_reasoning)
             st.divider()

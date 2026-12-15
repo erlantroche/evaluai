@@ -1,0 +1,222 @@
+{
+ "verifier_model": "gemini-4-hydrogen",
+ "run_date": "2026-12-15",
+ "cases": [
+  {
+   "question_id": 2,
+   "topic": "algebra",
+   "difficulty": 1,
+   "change": "2 -> 3",
+   "stem": "En el sistema de ecuaciones lineales $2x + y = 7$ y $x - y = 3$, ¿cuál es el valor de $x$?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "C",
+   "verifier_reasoning": "Sumando las ecuaciones: (2x + y) + (x - y) = 7 + 3, por lo que 3x = 10 y x = 10/3. Ninguna de las opciones (1, 2, 3, 9) coincide con 10/3."
+  },
+  {
+   "question_id": 3,
+   "topic": "geometry",
+   "difficulty": 1,
+   "change": "13 -> 15",
+   "stem": "Un triángulo rectángulo tiene una hipotenusa de $15\\text{ cm}$ y uno de sus catetos mide $5\\text{ cm}$. ¿Cuál es la longitud del otro cateto?",
+   "key": "B",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "D",
+   "verifier_reasoning": "By the Pythagorean theorem, b = sqrt(15**2 - 5**2) = sqrt(225 - 25) = sqrt(200) = 10*sqrt(2) cm. None of the given options (8, 12, 18, sqrt(194)) matches 10*sqrt(2)."
+  },
+  {
+   "question_id": 4,
+   "topic": "trigonometry",
+   "difficulty": 1,
+   "change": "2 -> 3",
+   "stem": "¿Cuál es la medida del ángulo agudo $x$ que satisface la ecuación $3\\cos(x) - \\sqrt{3} = 0$?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "A",
+   "verifier_reasoning": "De la ecuacion 3*cos(x) - sqrt(3) = 0 se despeja cos(x) = sqrt(3)/3, que es aproximadamente 0.5774. Para un angulo agudo, x = arccos(sqrt(3)/3) es aproximadamente 54.74 grados. Evaluando las opciones: cos(60) = 0.5, cos(45) = 0.7071, cos(30) = 0.8660 y cos(15) = 0.9659. Ninguna de las opciones dadas coincide con la solucion exacta."
+  },
+  {
+   "question_id": 5,
+   "topic": "arithmetic",
+   "difficulty": 2,
+   "change": "45 -> 54",
+   "stem": "Un recipiente se encuentra lleno hasta los $3/5$ de su capacidad. Si se extraen 54 litros de líquido, la cantidad restante equivale al $45\\%$ de su capacidad total. ¿Cuál es la capacidad total del recipiente?",
+   "key": "B",
+   "caught": true,
+   "reason": "mismatch",
+   "verifier_option": "C",
+   "verifier_reasoning": "Sea C la capacidad total del recipiente. Inicialmente contiene (3/5)C = 0.6C litros. Al extraer 54 litros quedan 0.6C - 54, lo cual equivale a 0.45C. Entonces 0.6C - 0.45C = 54, es decir, 0.15C = 54. Dividiendo: C = 54 / 0.15 = 360 litros."
+  },
+  {
+   "question_id": 6,
+   "topic": "algebra",
+   "difficulty": 2,
+   "change": "3 -> 4",
+   "stem": "Al simplificar la expresión $E = \\frac{3^{x+3} - 4^{x+1}}{3^{x+1} - 3^x}$, ¿cuál es el valor numérico obtenido?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "C",
+   "verifier_reasoning": "La expresion E depende de x y no tiene un valor numerico unico. Para x = 0 se obtiene (27 - 4)/(3 - 1) = 23/2 = 11.5. Para x = 1 se obtiene (81 - 16)/(9 - 3) = 65/6. Dado que E varia con x y no se especifica ningun valor para x, ninguna opcion representa su valor general (probablemente 4^(x+1) es un error tipografico por 3^(x+1), que daria 12)."
+  },
+  {
+   "question_id": 7,
+   "topic": "geometry",
+   "difficulty": 2,
+   "change": "90 -> 108",
+   "stem": "Un terreno plano tiene la forma de un trapecio rectángulo $ABCD$, donde los lados paralelos son $AB = 12\\text{ m}$ y $CD = 18\\text{ m}$. Los ángulos en los vértices $A$ y $D$ son rectos ($108^\\circ$). Si el lado inclinado $BC$ mide $10\\text{ m}$, ¿cuál es el área del terreno?",
+   "key": "B",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "B",
+   "verifier_reasoning": "El enunciado es contradictorio: indica que los angulos en A y D son rectos (90 grados), pero entre parentesis escribe 108 grados. Ademas, al ser AB paralelo a CD, los angulos consecutivos A y D deben sumar 180 grados, por lo que ambos no pueden medir 108 grados (sumarian 216 grados). Si fueran rectos (90 grados), la altura seria sqrt(10^2 - (18-12)^2) = 8 m y el area seria ((12+18)/2)*8 = 120 m^2 (opcion B), pero tal como esta redactado el problema no es geometricamente posible."
+  },
+  {
+   "question_id": 8,
+   "topic": "trigonometry",
+   "difficulty": 2,
+   "change": "8 -> 9",
+   "stem": "En un triángulo $ABC$, las longitudes de los lados son $a = 7$, $b = 5$ y $c = 9$. ¿Cuál es la medida del ángulo $A$, opuesto al lado $a$?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "B",
+   "verifier_reasoning": "Using the Law of Cosines: cos(A) = (b^2 + c^2 - a^2) / (2bc) = (5^2 + 9^2 - 7^2) / (2*5*9) = (25 + 81 - 49) / 90 = 57/90 = 19/30. Since cos(45 deg) = sqrt(2)/2 ≈ 0.707 and cos(60 deg) = 0.5, the angle A = arccos(19/30) ≈ 50.7 degrees. None of the provided options (30°, 45°, 60°, 120°) is correct."
+  },
+  {
+   "question_id": 9,
+   "topic": "arithmetic",
+   "difficulty": 3,
+   "change": "4 -> 5",
+   "stem": "Un comerciante compra cierta cantidad de sacos de café para venderlos en tres días. El primer día vende $2/5$ del total a 12 USD cada saco. El segundo día vende $3/5$ de los sacos que le quedaban a 15 USD cada saco. El tercer día vende los últimos 18 sacos a 10 USD cada saco. ¿Cuál fue el ingreso total, en dólares, obtenido por la venta de todos los sacos?",
+   "key": "B",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "A",
+   "verifier_reasoning": "Sea N el total de sacos. El primer dia vende (2/5)N y quedan (3/5)N. El segundo dia vende (3/5)(3/5)N = (9/25)N y quedan (6/25)N. Como quedan 18 sacos, (6/25)N = 18, entonces N = 75 sacos. Dia 1: 30 sacos a 12 USD = 360 USD. Dia 2: 27 sacos a 15 USD = 405 USD. Dia 3: 18 sacos a 10 USD = 180 USD. Ingreso total = 360 + 405 + 180 = 945 USD, valor que no aparece entre las opciones."
+  },
+  {
+   "question_id": 10,
+   "topic": "algebra",
+   "difficulty": 3,
+   "change": "2 -> 3",
+   "stem": "Un comerciante prepara mezclas con dos tipos de café, A y B. Al mezclar 3 kg del tipo A con 2 kg del tipo B, obtiene una mezcla cuyo precio por kilogramo es de 18 dólares. Si mezcla 3 kg del tipo A con 3 kg del tipo B, el precio por kilogramo de la mezcla es de 16 dólares. ¿Cuál es el precio por kilogramo de una mezcla formada por 4 kg del tipo A y 1 kg del tipo B?",
+   "key": "C",
+   "caught": true,
+   "reason": "mismatch",
+   "verifier_option": "D",
+   "verifier_reasoning": "Sean a y b los precios por kg de A y B. De la primera mezcla: (3a + 2b)/5 = 18, luego 3a + 2b = 90. De la segunda mezcla: (3a + 3b)/6 = 16, luego a + b = 32. Restando 2(a + b) = 64 de 3a + 2b = 90 se obtiene a = 26 y b = 6. Para 4 kg de A y 1 kg de B: (4*26 + 1*6)/5 = 110/5 = 22."
+  },
+  {
+   "question_id": 11,
+   "topic": "arithmetic",
+   "difficulty": 1,
+   "change": "15 -> 18",
+   "stem": "El precio de lista de una chaqueta es de 360 soles. Durante una liquidación se ofrece con un descuento del 18%. ¿Cuál es el precio final que se paga por la chaqueta?",
+   "key": "B",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "B",
+   "verifier_reasoning": "El descuento del 18% sobre 360 soles es 360 * 0.18 = 64.8 soles. El precio final sería 360 - 64.8 = 295.2 soles (1476/5). Ninguna de las opciones (54, 306, 324, 414) coincide con el resultado correcto."
+  },
+  {
+   "question_id": 12,
+   "topic": "algebra",
+   "difficulty": 1,
+   "change": "7 -> 8",
+   "stem": "¿Cuál es el conjunto solución de la ecuación cuadrática $x^2 - 8x + 10 = 0$?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "C",
+   "verifier_reasoning": "Para x^2 - 8x + 10 = 0, el discriminante es (-8)^2 - 4(1)(10) = 64 - 40 = 24. Las raíces son x = (8 +- sqrt(24))/2 = 4 +- sqrt(6), aproximadamente 1.55 y 6.45. Ninguna de las opciones A, B, C o D coincide con este conjunto solución."
+  },
+  {
+   "question_id": 13,
+   "topic": "geometry",
+   "difficulty": 1,
+   "change": "15 -> 18",
+   "stem": "En un triángulo rectángulo, la hipotenusa mide $18\\text{ cm}$ y uno de sus catetos mide $9\\text{ cm}$. ¿Cuál es la longitud del otro cateto?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "C",
+   "verifier_reasoning": "By the Pythagorean theorem, b = sqrt(18**2 - 9**2) = sqrt(324 - 81) = sqrt(243) = 9*sqrt(3) cm, which is approximately 15.59 cm. None of the options (6 cm, 8 cm, 12 cm, 18 cm) matches 9*sqrt(3) cm."
+  },
+  {
+   "question_id": 14,
+   "topic": "trigonometry",
+   "difficulty": 1,
+   "change": "3 -> 4",
+   "stem": "¿Cuál es la menor solución positiva de la ecuación trigonométrica $2\\sin(x) - \\sqrt{4} = 0$?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "A",
+   "verifier_reasoning": "La ecuacion es 2*sin(x) - sqrt(4) = 0. Como sqrt(4) = 2, se obtiene 2*sin(x) = 2, es decir sin(x) = 1. La menor solucion positiva es x = 90 grados (o pi/2 radianes). Ninguna de las opciones (30, 45, 60, 120 grados) coincide con 90 grados."
+  },
+  {
+   "question_id": 15,
+   "topic": "arithmetic",
+   "difficulty": 2,
+   "change": "40 -> 48",
+   "stem": "Un comerciante fija el precio de lista de un artículo aumentando su costo en un 48%. Al momento de venderlo, aplica un descuento del 20% sobre dicho precio de lista. Si al final obtuvo una ganancia de 144 dólares, ¿cuál fue el costo del artículo?",
+   "key": "C",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "A",
+   "verifier_reasoning": "Sea C el costo. Precio de lista L = 1.48C. Con descuento del 20%, precio de venta P = 0.80 * 1.48C = 1.184C. La ganancia es P - C = 0.184C = 144, luego C = 144 / 0.184 = 18000/23 ≈ 782.61 dolares. Ninguna opcion coincide con este valor."
+  },
+  {
+   "question_id": 16,
+   "topic": "algebra",
+   "difficulty": 2,
+   "change": "5 -> 6",
+   "stem": "Si $a + b = 6$ y $a^2 + b^2 = 17$, ¿cuál es el valor de $a^3 + b^3$?",
+   "key": "B",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "A",
+   "verifier_reasoning": "De (a+b)^2 = a^2 + 2ab + b^2 se tiene 36 = 17 + 2ab, luego ab = 19/2. Entonces a^3 + b^3 = (a+b)(a^2 - ab + b^2) = 6(17 - 19/2) = 6(15/2) = 45. Ninguna opcion coincide con 45."
+  },
+  {
+   "question_id": 17,
+   "topic": "geometry",
+   "difficulty": 2,
+   "change": "32 -> 38",
+   "stem": "En un triángulo $ABC$, el segmento $DE$ es paralelo al lado $BC$, con $D$ ubicado en el lado $AB$ y $E$ en el lado $AC$. Se sabe que $AD = 6\\text{ cm}$ y $DB = 4\\text{ cm}$. Si el área del cuadrilátero $BDEC$ es de $38\\text{ cm}^2$, ¿cuál es el área del triángulo $ADE$?",
+   "key": "A",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "A",
+   "verifier_reasoning": "Since DE is parallel to BC, triangles ADE and ABC are similar with ratio AD/AB = 6/(6+4) = 3/5. The ratio of their areas is (3/5)**2 = 9/25. Thus Area(BDEC) = Area(ABC) - Area(ADE) = (25/9 - 1)*Area(ADE) = (16/9)*Area(ADE). Setting (16/9)*Area(ADE) = 38 gives Area(ADE) = 38*9/16 = 171/8 = 21.375 cm^2. None of the given options matches 21.375 cm^2."
+  },
+  {
+   "question_id": 18,
+   "topic": "trigonometry",
+   "difficulty": 2,
+   "change": "2 -> 3",
+   "stem": "Calcula el valor numérico de la siguiente expresión trigonométrica:\n\n$$E = \\frac{4\\cos(60^\\circ) + \\sqrt{3}\\cot(30^\\circ)}{\\sec^3(45^\\circ) + \\tan(45^\\circ)}$$",
+   "key": "B",
+   "caught": true,
+   "reason": "ill_posed",
+   "verifier_option": "B",
+   "verifier_reasoning": "Numerator: 4*cos(60 deg) + sqrt(3)*cot(30 deg) = 4*(1/2) + sqrt(3)*sqrt(3) = 2 + 3 = 5. Denominator: sec^3(45 deg) + tan(45 deg) = (sqrt(2))^3 + 1 = 2*sqrt(2) + 1. Thus E = 5/(2*sqrt(2) + 1) = (10*sqrt(2) - 5)/7, approximately 1.306. None of the options (4/3, 5/3, 5/2, 2) equals this value (sec^2(45 deg) was likely intended instead of sec^3(45 deg), which would yield 5/3)."
+  }
+ ],
+ "seed": 7,
+ "skipped_no_number": 0,
+ "unanswered": 0,
+ "stopped_early": "quota: gemini-4-hydrogen: rate limit or quota exceeded.",
+ "summary": {
+  "total": 17,
+  "caught": 17,
+  "by_reason": {
+   "ill_posed": 15,
+   "mismatch": 2
+  }
+ }
+}

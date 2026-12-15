@@ -8,7 +8,11 @@ Every question is solved independently by a second, *different* AI model before 
 >
 > **Live demo:** _coming soon_ · **Video (3 min):** _coming soon_
 
-![Practice screen](docs/screenshots/practice.png)
+| Practice | The Tutor explains a mistake |
+|---|---|
+| ![Practice screen](docs/screenshots/practice.png) | ![Tutor explanation](docs/screenshots/tutor.png) |
+| **Progress per topic** | **Sabotage test of the Verifier** |
+| ![Progress screen](docs/screenshots/progress.png) | ![Sabotage test](docs/screenshots/sabotage-test.png) |
 
 ---
 
@@ -55,19 +59,21 @@ flowchart LR
 
 - **Blind cross-model verification.** Two different models rarely make the *same* mistake on the same problem. The Verifier never receives the answer key or the solution, so it cannot just agree with the Generator. A test enforces this.
 - **Cache first, then live.** Verified questions are served instantly from SQLite. New ones are generated in the background, and the screen shows each agent at work while a live question is being made.
-- **Graceful degradation.** If the API quota runs out or the network fails, the app keeps serving verified questions, and the Tutor and Planner fall back to non-AI explanations and plans. No tracebacks reach the screen.
+- **Graceful degradation.** If the API is slow (75 s for a question, 40 s for a text), runs out of quota or fails, the app serves an already verified question, and the Tutor and Planner fall back to non-AI explanations and plans. No tracebacks reach the screen.
 - **Demo mode.** `DEMO_MODE=true` serves a pre-generated, verified bank (`data/demo_questions.json`) with pre-computed Tutor explanations, so the demo never depends on quota.
 
 ## Measuring the Verifier
 
 | Metric | Value |
 |---|---|
-| Questions accepted on the first try | 26 of 26 (0% discarded) |
-| API calls per accepted question | 3.0 |
-| Average time to generate + verify one question | 47 s (cached questions are instant) |
-| **Planted errors caught (red-team test)** | _running_ |
+| Generated questions discarded by the gate | 0 of 27 (0%) |
+| API calls per accepted question | 2.6 (2 is the minimum; the rest are retries) |
+| Average time to generate + verify one question | 41 s (cached questions are instant) |
+| **Planted errors caught (red-team test)** | **17 of 17 (100%)** |
 
-A 0% discard rate raises a fair question: *does the Verifier ever reject anything?* So we test it on purpose. `uv run evaluai redteam` takes questions that already passed, **changes one number in the stem while keeping the old answer key**, so the question no longer matches its key, and sends it through the exact same gate used in production (`orchestrator.judge`). The blind Verifier has to notice. The result is saved to `data/redteam.json` and shown on the app's *Cómo funciona* page, with examples.
+Another 10 generation runs were cut short by Gemini outages or the free-tier quota; they are reported apart and not included in the averages.
+
+A 0% discard rate raises a fair question: *does the Verifier ever reject anything?* So we test it on purpose. `uv run evaluai redteam` takes questions that already passed, **changes one number in the stem while keeping the old answer key**, so the question no longer matches its key, and sends it through the exact same gate used in production (`orchestrator.judge`). The blind Verifier has to notice. The result is saved to `data/redteam.json` and shown on the app's *Cómo funciona* page, with examples. It is a small sample: the free tier allows 20 Verifier requests per day, so the run covers the first 17 questions of the bank, in order. `evaluai redteam` resumes where it stopped and never re-asks an answered case, so results can't be re-rolled.
 
 ## Security
 
@@ -90,7 +96,7 @@ cp .env.example .env        # then fill in GEMINI_API_KEY and two different mode
 uv run streamlit run app.py
 ```
 
-No API key? Set `DEMO_MODE=true` in `.env`: the app runs on the verified demo bank.
+No API key? Set `DEMO_MODE=true` in `.env`: the app runs on the verified demo bank. The public demo also runs this way, because the Gemini free tier allows only 20 requests per model per day.
 
 Command line:
 
