@@ -906,18 +906,17 @@
      "encouragement": "¡Vas por muy buen camino, sigue practicando con entusiasmo!"
     },
     "D": {
-     "error_type": "calculation",
-     "mistake_path": "15 + 3 = 18",
-     "diagnosis": "Parece que sumaste la hipotenusa y el cateto en lugar de aplicar el teorema de Pitágoras con una resta.",
+     "error_type": "concept",
+     "mistake_path": "",
+     "diagnosis": "Ten en cuenta que en un triángulo rectángulo la hipotenusa siempre es el lado de mayor longitud, por lo que un cateto no puede medir 18 cm si la hipotenusa mide 15 cm.",
      "explanation_steps": [
-      "Identificamos que en un triángulo rectángulo se cumple el teorema de Pitágoras: $a^2 + b^2 = c^2$.",
-      "Reemplazamos los valores que conocemos: el cateto $9^2$ y la hipotenusa $15^2$.",
-      "Elevamos al cuadrado ambos valores para obtener $81 + b^2 = 225$.",
-      "Despejamos el cateto desconocido restando $81$ de $225$, lo que nos da $144$.",
-      "Calculamos la raíz cuadrada de $144$, obteniendo como resultado final $12\\text{ cm}$."
+      "Identifica los datos: la hipotenusa mide $c = 15\\text{ cm}$ y un cateto mide $a = 9\\text{ cm}$. Buscamos el cateto restante $b$.",
+      "Aplica el teorema de Pitágoras: $a^2 + b^2 = c^2$. Al despejar el cateto desconocido, se debe restar: $b^2 = c^2 - a^2$.",
+      "Sustituye los valores numéricos: $b^2 = 15^2 - 9^2 = 225 - 81 = 144$.",
+      "Calcula la raíz cuadrada para obtener la longitud de $b$: $b = \\sqrt{144} = 12\\text{ cm}$."
      ],
-     "tip": "Recuerda que para hallar un cateto siempre debes restar el cuadrado de la hipotenusa menos el cuadrado del otro cateto.",
-     "encouragement": "Vas por buen camino, ¡sigue practicando!"
+     "tip": "Recuerda siempre verificar que cualquier cateto que calcules sea estrictamente menor que la hipotenusa.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás el teorema de Pitágoras!"
     }
    }
   },
@@ -969,15 +968,16 @@
     "B": {
      "error_type": "concept",
      "mistake_path": "",
-     "diagnosis": "Parece que confundiste el valor del ángulo notable para $\\frac{\\root{3}}{2}$ con el de $\\frac{\\root{2}}{2}$ que corresponde a 45°.",
+     "diagnosis": "Parece que confundiste el valor del ángulo notable con el de 45° en lugar de identificar correctamente qué ángulo tiene un seno de $\\frac{\\sqrt{3}}{2}$.",
      "explanation_steps": [
-      "Primero, despejamos el seno en la ecuación dada: $\\sin(x) = \\frac{\\sqrt{3}}{2}$.",
-      "Recordamos los valores de las razones trigonométricas para los ángulos notables del primer cuadrante.",
-      "El seno de 30° es $\\frac{1}{2}$, el seno de 45° es $\\frac{\\sqrt{2}}{2}$ y el seno de 60° es $\\frac{\\sqrt{3}}{2}$.",
-      "Por lo tanto, el ángulo cuya seno es $\\frac{\\sqrt{3}}{2}$ es exactamente 60°."
+      "Primero, despejamos el seno en la ecuación dada: $2\\sin(x) = \\sqrt{3}$, lo que nos deja $\\sin(x) = \\frac{\\sqrt{3}}{2}$.",
+      "Recordemos que el seno representa la coordenada vertical en el círculo trigonométrico o el cateto opuesto sobre la hipotenusa.",
+      "Buscamos en la tabla de ángulos notables aquel cuyo seno sea exactamente $\\frac{\\sqrt{3}}{2}$.",
+      "Sabemos por los triángulos notables que el ángulo de 60° (o $\\frac{\\pi}{3}$ radianes) cumple con que $\\sin(60°) = \\frac{\\sqrt{3}}{2}$.",
+      "Como nos piden la menor solución positiva, el ángulo buscado es directamente 60°."
      ],
-     "tip": "Memoriza la tabla de ángulos notables (30°, 45° y 60°) relacionando cada seno con su respectiva raíz en el numerador.",
-     "encouragement": "¡Vas por buen camino, sigue practicando!"
+     "tip": "Memoriza los valores de seno y coseno para los ángulos notables de 30°, 45° y 60°; te ahorrará mucho tiempo en el examen.",
+     "encouragement": "Vas por buen camino, ¡sigue practicando y dominarás la trigonometría!"
     },
     "D": {
      "error_type": "concept",

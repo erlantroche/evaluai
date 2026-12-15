@@ -76,4 +76,10 @@ def test_prepare_demo_is_resumable(env, monkeypatch, capsys, tmp_path):
     assert cli.main(command) == 0
     assert len(llm.requests) == 2  # only the missing ones
     assert set(db.all_feedback(qid)) == {"A", "C", "D"}
+
+    use([feedback(diagnosis="Sumaste en vez de restar."), LLMError("503")])
+    assert cli.main([*command, "--redo", f"{qid}A", f"{qid}C"]) == 0
+    saved = db.all_feedback(qid)
+    assert saved["A"].diagnosis == "Sumaste en vez de restar."  # rewritten
+    assert saved["C"].diagnosis == feedback().diagnosis  # API failed: the old one stays
     db.close()

@@ -109,7 +109,8 @@ def cmd_prepare_demo(args: argparse.Namespace) -> int:
         pending += [
             (item, letter)
             for letter in LETTERS
-            if letter != item.question.correct_option and letter not in cached
+            if letter != item.question.correct_option
+            and (letter not in cached or f"{item.id}{letter}" in args.redo)
         ]
     print(f"{len(pending)} explanations to generate")
     out_of_quota = threading.Event()
@@ -204,6 +205,13 @@ def main(argv: list[str] | None = None) -> int:
 
     prep = sub.add_parser("prepare-demo", help="cache Tutor feedback and export demo data")
     prep.add_argument("--output", default=str(DEMO_PATH))
+    prep.add_argument(
+        "--redo",
+        nargs="+",
+        default=[],
+        metavar="ID",
+        help="also rewrite these explanations, e.g. 19A 17C (kept if the API fails)",
+    )
     prep.add_argument("--workers", type=int, default=4, help="parallel requests (default 4)")
     prep.set_defaults(func=cmd_prepare_demo)
 
