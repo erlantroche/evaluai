@@ -104,3 +104,36 @@ def test_verifier_answer_uppercases_chosen_option():
         reasoning="2 + 3 = 5", chosen_option="b", well_posed=True, answer_expression="5"
     )
     assert answer.chosen_option == "B"
+
+
+@pytest.mark.parametrize(
+    "stem",
+    [
+        "Un kilo cuesta $18. Si mezclamos con otro de $16, ¿cuánto cuesta?",  # two prices
+        "Un saco cuesta $800.",
+        "Si $x = 2$, la entrada cuesta $15 y la otra vale $20 en total.",
+    ],
+)
+def test_dollar_sign_for_money_is_rejected(stem):
+    with pytest.raises(ValidationError, match="money"):
+        make_question(stem=stem)
+
+
+def test_dollar_money_is_rejected_in_options_and_steps():
+    with pytest.raises(ValidationError, match="money"):
+        make_question(options=["$14", "$18", "$20", "$22"])
+    with pytest.raises(ValidationError, match="money"):
+        make_question(solution_steps=["$x = 20$.", "El precio es de $20."])
+
+
+@pytest.mark.parametrize(
+    "stem",
+    [
+        r"Un cateto mide $5\text{ cm}$ y el trapecio es $ABCD$.",
+        r"Calcula: $$E = \frac{4\cos(60^\circ)}{\operatorname{sen}(30^\circ)}$$",
+        r"$$\begin{cases} 2x + y = 11 \\ x - y = 1 \end{cases}$$ Halla $x$.",
+        r"Un saco cuesta \$800 y $x = 2$.",
+    ],
+)
+def test_real_math_is_accepted(stem):
+    assert make_question(stem=stem).stem == stem

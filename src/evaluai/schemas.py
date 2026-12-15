@@ -28,6 +28,22 @@ ERROR_LABELS_ES: dict[str, str] = {
 
 _OPTION_PREFIX = re.compile(r"^\s*([A-Da-d])\s*[).:\-]\s+")
 _UNESCAPED_DOLLAR = re.compile(r"(?<!\\)\$")
+_LATEX_TEXT = re.compile(r"\\(?:text|mathrm|operatorname|begin|end)\s*\{[^}]*\}|\\[a-zA-Z]+")
+_PROSE_WORD = re.compile(r"[a-záéíóúüñ]{4,}")
+
+
+def check_math_delimiters(text: str) -> None:
+    """Raise ValueError if `$` is used for money, which would render prose as a formula.
+
+    Catches an odd number of `$`, and pairs such as "cuesta $18 y luego $16", where the
+    text between two prices would be taken as math.
+    """
+    parts = _UNESCAPED_DOLLAR.split(text.replace("$$", "$"))
+    if len(parts) % 2 == 0:
+        raise ValueError("unbalanced $ (math delimiter); money must not use $")
+    for math in parts[1::2]:
+        if _PROSE_WORD.search(_LATEX_TEXT.sub(" ", math)):
+            raise ValueError("prose between $ signs; money must not use $")
 
 
 def _normalize(text: str) -> str:
@@ -52,8 +68,7 @@ class Question(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("stem must not be empty")
-        if len(_UNESCAPED_DOLLAR.findall(value)) % 2:
-            raise ValueError("stem has an unbalanced $ (math delimiter); money must not use $")
+        check_math_delimiters(value)
         return value
 
     @field_validator("options")
@@ -69,7 +84,16 @@ class Question(BaseModel):
             raise ValueError("options must not be empty")
         if len({_normalize(option) for option in cleaned}) != len(cleaned):
             raise ValueError("options must be distinct")
+        for option in cleaned:
+            check_math_delimiters(option)
         return cleaned
+
+    @field_validator("solution_steps")
+    @classmethod
+    def _steps_render(cls, value: list[str]) -> list[str]:
+        for step in value:
+            check_math_delimiters(step)
+        return value
 
     @field_validator("correct_option", mode="before")
     @classmethod

@@ -22,6 +22,8 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
 
+from pydantic import ValidationError
+
 from evaluai import redteam
 from evaluai.agents.planner import (
     PlannerAgent,
@@ -144,7 +146,11 @@ class EvaluAI:
             self._metrics_snapshot = Metrics(**snapshot)
         added = 0
         for entry in data.get("questions", []):
-            item = VerifiedQuestion.model_validate(entry["item"])
+            try:
+                item = VerifiedQuestion.model_validate(entry["item"])
+            except ValidationError as exc:  # one bad entry must not stop the app
+                logger.warning("Skipping invalid demo question: %s", exc.errors()[0]["msg"])
+                continue
             if self.db.has_stem(item.question.stem):
                 continue
             item = item.model_copy(update={"id": None, "source": "demo"})
