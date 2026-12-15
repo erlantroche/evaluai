@@ -4,9 +4,9 @@ from __future__ import annotations
 
 import re
 from datetime import date
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, BeforeValidator, Field, field_validator
 
 Topic = Literal["arithmetic", "algebra", "geometry", "trigonometry"]
 OptionLetter = Literal["A", "B", "C", "D"]
@@ -32,6 +32,31 @@ _LATEX_TEXT = re.compile(r"\\(?:text|mathrm|operatorname|begin|end)\s*\{[^}]*\}|
 _PROSE_WORD = re.compile(r"[a-záéíóúüñ]{4,}")
 
 
+# JSON escapes a model forgot to double: "\times" arrives as TAB + "imes", "\frac" as FF + "rac".
+_LOST_ESCAPES = (
+    (re.compile(r"\t(?=[a-zA-Z])"), r"\\t"),
+    (re.compile(r"\x08"), r"\\b"),
+    (re.compile(r"\f"), r"\\f"),
+    (re.compile(r"\r(?=[a-zA-Z])"), r"\\r"),
+    (re.compile(r"\n(?=eq\b)"), r"\\n"),
+)
+_EXTRA_BACKSLASHES = re.compile(r"\\{2,}(?=[a-zA-Z])")
+
+
+def repair_latex(text: object) -> object:
+    """Undo JSON escaping slips in model output, so formulas render instead of "imes"."""
+    if not isinstance(text, str):
+        return text
+    for pattern, replacement in _LOST_ESCAPES:
+        text = pattern.sub(replacement, text)
+    if r"\begin" not in text:  # there, a double backslash is a real line break
+        text = _EXTRA_BACKSLASHES.sub(r"\\", text)
+    return text
+
+
+MathText = Annotated[str, BeforeValidator(repair_latex)]
+
+
 def check_math_delimiters(text: str) -> None:
     """Raise ValueError if `$` is used for money, which would render prose as a formula.
 
@@ -53,12 +78,14 @@ def _normalize(text: str) -> str:
 class Question(BaseModel):
     """A multiple-choice question as produced by the Generator."""
 
-    stem: str = Field(description="Question statement in Spanish. Inline math may use $...$.")
-    options: list[str] = Field(
+    stem: MathText = Field(description="Question statement in Spanish. Inline math may use $...$.")
+    options: list[MathText] = Field(
         min_length=4, max_length=4, description="Exactly 4 options, in order A, B, C, D."
     )
     correct_option: OptionLetter
-    solution_steps: list[str] = Field(min_length=1, description="Step-by-step solution in Spanish.")
+    solution_steps: list[MathText] = Field(
+        min_length=1, description="Step-by-step solution in Spanish."
+    )
     topic: Topic
     difficulty: int = Field(ge=1, le=3)
 
@@ -115,7 +142,7 @@ class Question(BaseModel):
 class VerifierAnswer(BaseModel):
     """The Verifier's independent solution. It never sees the expected answer."""
 
-    reasoning: str = Field(description="Brief working, at most 6 short lines.")
+    reasoning: MathText = Field(description="Brief working, at most 6 short lines.")
     chosen_option: OptionLetter
     well_posed: bool = Field(
         description="False if no option or more than one option is correct, or data is missing."
@@ -160,11 +187,16 @@ class TutorFeedback(BaseModel):
         description="concept = misunderstood idea or formula; calculation = right method, "
         "arithmetic or algebra slip; reading = misread or misinterpreted the statement."
     )
-    diagnosis: str = Field(description="1-2 kind sentences on what likely went wrong.")
-    explanation_steps: list[str] = Field(
+    mistake_path: MathText = Field(
+        default="",
+        description="The wrong computation that gives exactly the chosen option, e.g. "
+        "'15 - 9 = 6'. Empty if you cannot find one.",
+    )
+    diagnosis: MathText = Field(description="1-2 kind sentences on what likely went wrong.")
+    explanation_steps: list[MathText] = Field(
         min_length=1, description="Step-by-step explanation in simple Spanish."
     )
-    tip: str = Field(description="One short, memorable tip to avoid this mistake.")
+    tip: MathText = Field(description="One short, memorable tip to avoid this mistake.")
     encouragement: str = Field(description="One short, warm sentence of encouragement.")
 
 

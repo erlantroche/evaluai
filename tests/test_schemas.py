@@ -137,3 +137,22 @@ def test_dollar_money_is_rejected_in_options_and_steps():
 )
 def test_real_math_is_accepted(stem):
     assert make_question(stem=stem).stem == stem
+
+
+@pytest.mark.parametrize(
+    ("raw", "fixed"),
+    [
+        ("$5 \times 13$", r"$5 \times 13$"),  # "\t" became a TAB in the model's JSON
+        ("$32\text{ cm}^2$", r"$32\text{ cm}^2$"),
+        ("$\frac{7}{2}$", r"$\frac{7}{2}$"),
+        ("$\beta$ y $x \neq 2$", r"$\beta$ y $x \neq 2$"),
+        (r"$54\\\pi$", r"$54\pi$"),
+        ("Halla $x$:\n\n$$x = 2$$", "Halla $x$:\n\n$$x = 2$$"),  # real line breaks stay
+        (
+            r"$$\begin{cases} x = 1 \\y = 2 \end{cases}$$",
+            r"$$\begin{cases} x = 1 \\y = 2 \end{cases}$$",
+        ),
+    ],
+)
+def test_lost_latex_escapes_are_repaired(raw, fixed):
+    assert make_question(stem=raw).stem == fixed
