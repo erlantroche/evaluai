@@ -70,6 +70,15 @@ def test_single_lucky_answer_is_not_mastered():
 
 
 # --- recommend -----------------------------------------------------------
+def test_mastered_needs_enough_answers():
+    def level(n: int) -> str:
+        mastery = compute_mastery([ans("geometry", 3)] * n)
+        return next(m.level for m in mastery if m.topic == "geometry")
+
+    assert level(3) == "En progreso"
+    assert level(4) == "Dominado"
+
+
 def test_recommend_starts_with_untried_topic_at_level_1():
     topic, level = recommend([ans("arithmetic")])
     assert topic != "arithmetic" and level == 1

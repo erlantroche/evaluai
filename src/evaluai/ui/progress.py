@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
-from evaluai.agents.planner import StudyPlan, TopicMastery
+from evaluai.agents.planner import MIN_ANSWERS_STRONG, StudyPlan, TopicMastery
 from evaluai.schemas import ERROR_LABELS_ES, TOPIC_LABELS_ES
 from evaluai.ui import charts, common, nav
 
@@ -45,7 +45,8 @@ def render() -> None:
         st.caption(
             "Calculado con tus respuestas más recientes; las preguntas difíciles pesan más. "
             "Cada tema parte de un valor neutro y se ajusta con cada respuesta, así una sola "
-            "pregunta no te deja en 0 % ni en 100 %."
+            "pregunta no te deja en 0 % ni en 100 %. «Dominado» requiere al menos "
+            f"{MIN_ANSWERS_STRONG} respuestas."
         )
         st.plotly_chart(charts.mastery_figure(mastery), config={"displayModeBar": False})
         _errors_summary(mastery)

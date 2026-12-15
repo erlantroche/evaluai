@@ -16,6 +16,7 @@ from evaluai.schemas import ERROR_LABELS_ES, TOPIC_LABELS_ES, TOPICS, PlanText, 
 RECENT_ANSWERS = 20  # mastery uses each topic's most recent answers
 MAX_PLAN_DAYS = 14
 WEAK, STRONG = 0.5, 0.75
+MIN_ANSWERS_STRONG = 4  # two lucky answers are not mastery
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,7 @@ class TopicMastery:
             return "Sin datos"
         if self.mastery < WEAK:
             return "Débil"
-        if self.mastery < STRONG:
+        if self.mastery < STRONG or self.attempts < MIN_ANSWERS_STRONG:
             return "En progreso"
         return "Dominado"
 
