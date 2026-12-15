@@ -97,9 +97,10 @@ class Metrics:
     accepted: int = 0
     discarded: int = 0
     errors: int = 0
-    api_calls: int = 0
+    api_calls: int = 0  # accepted and discarded attempts, HTTP retries included
     seconds: float = 0.0
     discard_reasons: dict[str, int] = field(default_factory=dict)
+    error_calls: int = 0  # calls lost to API outages or quota, reported separately
 
     @property
     def discard_rate(self) -> float:
@@ -354,9 +355,12 @@ class Database:
         )
         counts = {"accepted": 0, "discarded": 0, "error": 0}
         reasons: dict[str, int] = {}
-        calls, secs = 0, 0.0
+        calls, secs, error_calls = 0, 0.0, 0
         for row in rows:
             counts[row["status"]] = counts.get(row["status"], 0) + row["n"]
+            if row["status"] == "error":
+                error_calls += row["calls"] or 0
+                continue
             calls += row["calls"] or 0
             secs += row["secs"] or 0.0
             if row["status"] == "discarded":
@@ -368,6 +372,7 @@ class Database:
             api_calls=calls,
             seconds=secs,
             discard_reasons=reasons,
+            error_calls=error_calls,
         )
 
 

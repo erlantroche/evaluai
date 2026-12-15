@@ -114,8 +114,9 @@ def test_metrics_aggregate_generation_log(db):
     m = db.metrics()
     assert (m.accepted, m.discarded, m.errors) == (2, 3, 1)
     assert m.discard_rate == pytest.approx(3 / 5)  # errors are not discards
-    assert m.calls_per_question == pytest.approx(13 / 2)  # every call / accepted questions
-    assert m.seconds_per_question == pytest.approx(16.0 / 2)
+    assert m.calls_per_question == pytest.approx(12 / 2)  # discarded attempts count too
+    assert m.seconds_per_question == pytest.approx(12.0 / 2)
+    assert m.error_calls == 1  # outages are reported apart, not hidden
     assert m.discard_reasons == {"verifier_mismatch": 2, "math_check_failed": 1}
 
 

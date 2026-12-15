@@ -123,6 +123,11 @@ def render() -> None:
             for reason, count in sorted(metrics.discard_reasons.items(), key=lambda kv: -kv[1])
         )
         st.caption(f"Motivos de descarte: {reasons}.")
+    if metrics.errors:
+        st.caption(
+            f"Aparte, {metrics.errors} generaciones ({metrics.error_calls} llamadas) se cortaron "
+            "porque la API estaba saturada o sin cuota. No cuentan en los promedios."
+        )
     if service.metrics_from_snapshot():
         st.caption("Medido al generar el banco de preguntas de esta demo.")
     elif metrics.accepted == 0:

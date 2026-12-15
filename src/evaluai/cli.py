@@ -31,6 +31,8 @@ def _print_metrics(title: str, m: Metrics) -> None:
     print(f"discard rate: {m.discard_rate:.0%}")
     print(f"API calls per accepted question: {m.calls_per_question:.2f}")
     print(f"avg time per accepted question: {m.seconds_per_question:.1f}s")
+    if m.errors:
+        print(f"not counted above: {m.errors} runs cut by API errors ({m.error_calls} calls)")
     if m.discard_reasons:
         reasons = ", ".join(f"{k}={v}" for k, v in sorted(m.discard_reasons.items()))
         print(f"discard reasons: {reasons}")

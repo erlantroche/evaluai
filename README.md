@@ -84,7 +84,7 @@ The hackathon category includes cybersecurity, and a tutor for teenagers must be
 Requires Python 3.12+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-git clone https://github.com/<your-user>/evaluai.git && cd evaluai
+git clone https://github.com/erlantroche/evaluai.git && cd evaluai
 uv sync
 cp .env.example .env        # then fill in GEMINI_API_KEY and two different model names
 uv run streamlit run app.py
