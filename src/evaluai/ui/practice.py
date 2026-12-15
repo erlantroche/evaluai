@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import time
+
 import streamlit as st
 from streamlit.delta_generator import DeltaGenerator
 
@@ -17,6 +19,7 @@ from evaluai.service import AnswerOutcome, EvaluAI, ServedQuestion
 from evaluai.ui import common, nav
 
 AUTO = "auto"
+RESULT_PAUSE_SECONDS = 1.2  # the last steps take milliseconds: leave time to read them
 
 DISCARD_LABELS = {
     "mismatch": "el Verificador llegó a otra respuesta",
@@ -122,6 +125,7 @@ class _GenerationProgress:
     def __init__(self, slot: DeltaGenerator) -> None:
         self.slot = slot
         self.status = None
+        self.accepted = False
 
     def __call__(self, step: str, detail: str) -> None:
         if self.status is None:
@@ -133,11 +137,15 @@ class _GenerationProgress:
             "accepted": "✅ ¡Verificada! Los dos modelos llegaron a la misma respuesta.",
             "discarded": f"♻️ Descartada: {DISCARD_LABELS.get(detail, detail)}. Generando otra…",
         }.get(step)
+        self.accepted = step == "accepted"
         if line:
             self.status.write(line)
-            self.status.update(label=line.replace("**", "").replace("`", ""))
+            # `expanded` must be repeated: without it Streamlit closes the box on every update.
+            self.status.update(label=line.replace("**", "").replace("`", ""), expanded=True)
 
     def clear(self) -> None:
+        if self.accepted:
+            time.sleep(RESULT_PAUSE_SECONDS)
         self.slot.empty()
 
 

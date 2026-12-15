@@ -254,3 +254,23 @@ def test_how_it_works_compares_verifier_models(monkeypatch, tmp_path):
     assert "`strong` (el que usamos) | 1 de 1 | 100%" in table
     assert "`weak` | 0 de 1 | 0%" in table
     assert any("meant to be 11" in t.value for t in at.text)
+
+
+def test_generation_steps_stay_visible(monkeypatch):
+    from unittest.mock import MagicMock
+
+    from evaluai.ui import practice
+
+    pauses = []
+    monkeypatch.setattr(practice.time, "sleep", pauses.append)
+    slot = MagicMock()
+    progress = practice._GenerationProgress(slot)
+    progress.clear()
+    assert pauses == []  # a cached question shows no status box and adds no wait
+
+    for step, detail in [("generating", "attempt 1"), ("verifying", "model-b"), ("accepted", "")]:
+        progress(step, detail)
+    updates = slot.status.return_value.update.call_args_list
+    assert len(updates) == 3 and all(call.kwargs["expanded"] for call in updates)
+    progress.clear()
+    assert pauses == [practice.RESULT_PAUSE_SECONDS]
